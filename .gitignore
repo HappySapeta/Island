@@ -345,3 +345,7 @@ ASALocalRun/
 
 # MFractors (Xamarin productivity tool) working folder 
 .mfractor/
+
+# Custom
+Coursework/lib/
+Coursework/x64/
