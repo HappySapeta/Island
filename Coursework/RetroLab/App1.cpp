@@ -2,29 +2,16 @@
 // Lab 1 example, simple coloured triangle mesh
 #include "App1.h"
 
-App1::App1()
-{
-
-}
-
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
-
-	// Initalise scene variables.
-	
-
 }
-
 
 App1::~App1()
 {
 	// Run base application deconstructor
 	BaseApplication::~BaseApplication();
-
-	// Release the Direct3D object.
-	
 }
 
 
@@ -60,9 +47,7 @@ bool App1::render()
 	XMMATRIX worldMatrix = renderer->getWorldMatrix();
 	XMMATRIX viewMatrix = camera->getViewMatrix();
 	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
-
 	
-
 	// Render GUI
 	gui();
 
