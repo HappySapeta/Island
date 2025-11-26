@@ -4,6 +4,9 @@
 
 // Includes
 #include "DXF.h"
+#include "src/SimpleShader.h"
+
+class SimpleShader;
 
 class App1 : public BaseApplication
 {
@@ -18,6 +21,11 @@ protected:
 	bool render();
 	void gui();
 	
+private:
+	
+	std::unique_ptr<PlaneMesh> planeMesh;
+	std::unique_ptr<SimpleShader> shader;
+
 };
 
 #endif

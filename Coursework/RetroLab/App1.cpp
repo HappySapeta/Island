@@ -4,6 +4,12 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 {
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
+	
+	planeMesh = std::make_unique<PlaneMesh>(renderer->getDevice(), renderer->getDeviceContext());
+	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso");
+	
+	camera->setPosition(100.0f, 50.0f, 0.0f);
+	camera->setRotation(45.0f, -45.0f, 0.0f);
 }
 
 bool App1::frame()
@@ -35,9 +41,13 @@ bool App1::render()
 	camera->update();
 
 	// Get the world, view, projection, and ortho matrices from the camera and Direct3D objects.
-	//XMMATRIX worldMatrix = renderer->getWorldMatrix();
-	//XMMATRIX viewMatrix = camera->getViewMatrix();
-	//XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
+	XMMATRIX worldMatrix = renderer->getWorldMatrix();
+	XMMATRIX viewMatrix = camera->getViewMatrix();
+	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
+
+	planeMesh->sendData(renderer->getDeviceContext());
+	shader->setShaderParameters(renderer->getDeviceContext(), worldMatrix, viewMatrix, projectionMatrix);
+	shader->render(renderer->getDeviceContext(), planeMesh->getIndexCount());
 	
 	// Render GUI
 	gui();
