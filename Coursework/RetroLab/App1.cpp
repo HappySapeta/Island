@@ -1,32 +1,19 @@
-// Lab1.cpp
-// Lab 1 example, simple coloured triangle mesh
 #include "App1.h"
 
-App1::App1()
-{
-
-}
+constexpr float PLANE_RESOLUTION = 10;
+constexpr float PLANE_SCALE_FACTOR = 100 / PLANE_RESOLUTION; 
 
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
-
-	// Initalise scene variables.
 	
-
-}
-
-
-App1::~App1()
-{
-	// Run base application deconstructor
-	BaseApplication::~BaseApplication();
-
-	// Release the Direct3D object.
+	planeMesh = std::make_unique<PlaneMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
+	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso");
 	
+	camera->setPosition(100.0f, 50.0f, 0.0f);
+	camera->setRotation(45.0f, -45.0f, 0.0f);
 }
-
 
 bool App1::frame()
 {
@@ -57,12 +44,19 @@ bool App1::render()
 	camera->update();
 
 	// Get the world, view, projection, and ortho matrices from the camera and Direct3D objects.
-	XMMATRIX worldMatrix = renderer->getWorldMatrix();
 	XMMATRIX viewMatrix = camera->getViewMatrix();
 	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
 
+	// Render plane
+	{
+		XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
+		planeWorldMatrix *= XMMatrixScaling(PLANE_SCALE_FACTOR, PLANE_SCALE_FACTOR, PLANE_SCALE_FACTOR);
+		
+		planeMesh->sendData(renderer->getDeviceContext());
+		shader->setShaderParameters(renderer->getDeviceContext(), planeWorldMatrix, viewMatrix, projectionMatrix);
+		shader->render(renderer->getDeviceContext(), planeMesh->getIndexCount());
+	}
 	
-
 	// Render GUI
 	gui();
 
@@ -80,11 +74,19 @@ void App1::gui()
 	renderer->getDeviceContext()->DSSetShader(NULL, NULL, 0);
 
 	// Build UI
+	ImGui::SetWindowSize({200, 75});
+	ImGui::SetWindowPos({0, 0}, 0);
 	ImGui::Text("FPS: %.2f", timer->getFPS());
 	ImGui::Checkbox("Wireframe mode", &wireframeToggle);
 
 	// Render UI
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+}
+
+App1::~App1()
+{
+	// Run base application deconstructor
+	BaseApplication::~BaseApplication();
 }
 

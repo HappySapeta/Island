@@ -4,23 +4,27 @@
 
 // Includes
 #include "DXF.h"
+#include "src/SimpleShader.h"
 
+class SimpleShader;
 
 class App1 : public BaseApplication
 {
 public:
 
-	App1();
 	~App1();
 	void init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input* in, bool VSYNC, bool FULL_SCREEN);
-
 	bool frame();
 
 protected:
+	
 	bool render();
 	void gui();
-
+	
 private:
+	
+	std::unique_ptr<PlaneMesh> planeMesh;
+	std::unique_ptr<SimpleShader> shader;
 
 };
 
