@@ -3,6 +3,8 @@
 #define _APP1_H
 
 // Includes
+#include <array>
+
 #include "DXF.h"
 #include "src/SimpleShader.h"
 #include "src/QuadTessellationMesh.h"
@@ -24,6 +26,9 @@ private:
 	
 	std::unique_ptr<QuadTessellationMesh> tessPlane;
 	std::unique_ptr<SimpleShader> shader;
+	
+	int planeSize = 1;
+	std::array<int, 2> tessellationFactors = {1, 1};
 
 };
 

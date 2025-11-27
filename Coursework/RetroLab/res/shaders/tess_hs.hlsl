@@ -1,5 +1,11 @@
 // Tessellation hull shader
 
+cbuffer TessellationFactorBuffer : register(b0)
+{
+    int2 tessellationFactors;
+    int2 padding;
+}
+
 struct ConstantOutputType
 {
     float edges[4]       : SV_TessFactor;
@@ -20,13 +26,13 @@ ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, ui
 {
     ConstantOutputType output;
     
-    output.edges[0] = 2;
-    output.edges[1] = 2;
-    output.edges[2] = 2;
-    output.edges[3] = 2;
+    output.edges[0] = tessellationFactors.x;
+    output.edges[1] = tessellationFactors.x;
+    output.edges[2] = tessellationFactors.x;
+    output.edges[3] = tessellationFactors.x;
     
-    output.insideEdges[0] = 2;
-    output.insideEdges[1] = 2;
+    output.insideEdges[0] = tessellationFactors.y;
+    output.insideEdges[1] = tessellationFactors.y;
     
     return output;
 }

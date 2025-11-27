@@ -16,6 +16,7 @@ void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 	loadHullShader(hullShader);
 	loadDomainShader(domainShader);
 	
+	// Create matrix buffer.
 	D3D11_BUFFER_DESC matrixBufferDesc;
 	matrixBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
 	matrixBufferDesc.ByteWidth = sizeof(MatrixBufferType);
@@ -24,22 +25,50 @@ void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 	matrixBufferDesc.MiscFlags = 0;
 	matrixBufferDesc.StructureByteStride = 0;
 	renderer->CreateBuffer(&matrixBufferDesc, nullptr, &matrixBuffer);
+	
+	// Create tessellation factor buffer.
+	D3D11_BUFFER_DESC tessFactorBufferDesc;
+	tessFactorBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+	tessFactorBufferDesc.ByteWidth = sizeof(TessellationFactorBufferType);
+	tessFactorBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+	tessFactorBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+	tessFactorBufferDesc.MiscFlags = 0;
+	tessFactorBufferDesc.StructureByteStride = 0;
+	renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
 }
 
-void SimpleShader::setShaderParameters(ID3D11DeviceContext* deviceContext, const XMMATRIX& worldMatrix,
-									   const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix)
+void SimpleShader::setShaderParameters(
+	ID3D11DeviceContext* deviceContext, 
+	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
+	const XMINT2& tessellationFactors)
 {
-	const XMMATRIX transposeWorld = XMMatrixTranspose(worldMatrix);
-	const XMMATRIX transposeView = XMMatrixTranspose(viewMatrix);
-	const XMMATRIX transposeProjection = XMMatrixTranspose(projectionMatrix);
-	
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
-	const HRESULT result = deviceContext->Map(matrixBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
-	MatrixBufferType* matrixPtr = static_cast<MatrixBufferType*>(mappedSubresource.pData);
-	matrixPtr->world = transposeWorld;
-	matrixPtr->view = transposeView;
-	matrixPtr->projection = transposeProjection;
+	HRESULT result;
 	
-	deviceContext->Unmap(matrixBuffer, 0);
-	deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
+	// Set matrix buffer in domain shader.
+	{
+		const XMMATRIX transposeWorld = XMMatrixTranspose(worldMatrix);
+		const XMMATRIX transposeView = XMMatrixTranspose(viewMatrix);
+		const XMMATRIX transposeProjection = XMMatrixTranspose(projectionMatrix);
+		
+		result = deviceContext->Map(matrixBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		MatrixBufferType* matrixPtr = static_cast<MatrixBufferType*>(mappedSubresource.pData);
+		matrixPtr->world = transposeWorld;
+		matrixPtr->view = transposeView;
+		matrixPtr->projection = transposeProjection;
+	
+		deviceContext->Unmap(matrixBuffer, 0);
+		deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
+	}
+	
+	// Set tessellation factor buffer in hull shader.
+	{
+		result = deviceContext->Map(tessFactorBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		TessellationFactorBufferType* bufferPtr = static_cast<TessellationFactorBufferType*>(mappedSubresource.pData);
+		bufferPtr->tessellationFactors = tessellationFactors;
+		bufferPtr->padding = XMINT2(0,0);
+	
+		deviceContext->Unmap(tessFactorBuffer, 0);
+		deviceContext->HSSetConstantBuffers(0, 1, &tessFactorBuffer);
+	}
 }

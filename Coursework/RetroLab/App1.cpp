@@ -48,9 +48,12 @@ bool App1::render()
 	{
 		XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
 		planeWorldMatrix *= XMMatrixTranslation(0.0f, 0.0f, 10.0f);
+		planeWorldMatrix *= XMMatrixScaling(static_cast<float>(planeSize), static_cast<float>(planeSize), 1.0f);
 		 
 		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
-		shader->setShaderParameters(renderer->getDeviceContext(), planeWorldMatrix, viewMatrix, projectionMatrix);
+		
+		const XMINT2 tessFactors = {tessellationFactors[0], tessellationFactors[1]};
+		shader->setShaderParameters(renderer->getDeviceContext(), planeWorldMatrix, viewMatrix, projectionMatrix, tessFactors);
 		shader->render(renderer->getDeviceContext(), tessPlane->getIndexCount());
 	}
 	
@@ -71,10 +74,15 @@ void App1::gui()
 	renderer->getDeviceContext()->DSSetShader(NULL, NULL, 0);
 
 	// Build UI
-	ImGui::SetWindowSize({200, 75});
+	ImGui::SetWindowSize({450, 125});
 	ImGui::SetWindowPos({0, 0}, 0);
 	ImGui::Text("FPS: %.2f", timer->getFPS());
 	ImGui::Checkbox("Wireframe mode", &wireframeToggle);
+	
+	ImGui::Spacing();
+	
+	ImGui::SliderInt("Plane Size", &planeSize, 1, 100);
+	ImGui::SliderInt2("Tessellation Factors", tessellationFactors.data(), 1, 64);	
 
 	// Render UI
 	ImGui::Render();
