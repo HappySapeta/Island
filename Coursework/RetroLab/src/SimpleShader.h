@@ -7,13 +7,16 @@ public:
 
 	virtual ~SimpleShader() = default;
 
-	SimpleShader(ID3D11Device* device, HWND hwnd, const wchar_t* vertexShader, const wchar_t* pixelShader);
+	SimpleShader(
+		ID3D11Device* device, HWND hwnd, 
+		const wchar_t* vertexShader, const wchar_t* pixelShader,
+		const wchar_t* hullShader, const wchar_t* domainShader);
 	void setShaderParameters(ID3D11DeviceContext* deviceContext, const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
 	
 protected:
-
 	
-	virtual void initShader(const wchar_t*, const wchar_t*) override;
+	void initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader);
+	virtual void initShader(const wchar_t*, const wchar_t*) override {};
 	
 private:
 	

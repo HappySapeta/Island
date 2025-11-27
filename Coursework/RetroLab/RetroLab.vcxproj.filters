@@ -3,9 +3,13 @@
   <ItemGroup>
     <ClCompile Include="App1.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="src\QuadTessellationMesh.cpp" />
+    <ClCompile Include="src\SimpleShader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App1.h" />
+    <ClInclude Include="src\QuadTessellationMesh.h" />
+    <ClInclude Include="src\SimpleShader.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Shaders">
@@ -19,8 +23,11 @@
     <FxCompile Include="res\shaders\basic_ps.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="hlsl1.bin" />
+    <FxCompile Include="res\shaders\tess_hs.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="res\shaders\tess_ds.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

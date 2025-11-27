@@ -1,15 +1,20 @@
 ﻿#include "SimpleShader.h"
 
-SimpleShader::SimpleShader(ID3D11Device* device, HWND hwnd, const wchar_t* vertexShader, const wchar_t* pixelShader)
+SimpleShader::SimpleShader(
+	ID3D11Device* device, HWND hwnd, 
+	const wchar_t* vertexShader, const wchar_t* pixelShader, 
+	const wchar_t* hullShader, const wchar_t* domainShader)
 	:BaseShader(device, hwnd)
 {
-	initShader(vertexShader, pixelShader);
+	initShader(vertexShader, pixelShader, hullShader, domainShader);
 }
 
-void SimpleShader::initShader(const wchar_t* vertexShaderFilename, const wchar_t* pixelShaderFilename)
+void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader)
 {
-	loadVertexShader(vertexShaderFilename);
-	loadPixelShader(pixelShaderFilename);
+	loadVertexShader(vertexShader);
+	loadPixelShader(pixelShader);
+	loadHullShader(hullShader);
+	loadDomainShader(domainShader);
 	
 	D3D11_BUFFER_DESC matrixBufferDesc;
 	matrixBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
@@ -36,5 +41,5 @@ void SimpleShader::setShaderParameters(ID3D11DeviceContext* deviceContext, const
 	matrixPtr->projection = transposeProjection;
 	
 	deviceContext->Unmap(matrixBuffer, 0);
-	deviceContext->VSSetConstantBuffers(0, 1, &matrixBuffer);
+	deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
 }

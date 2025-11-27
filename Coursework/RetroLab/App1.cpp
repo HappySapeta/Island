@@ -1,18 +1,15 @@
 #include "App1.h"
 
-constexpr float PLANE_RESOLUTION = 10;
-constexpr float PLANE_SCALE_FACTOR = 100 / PLANE_RESOLUTION; 
-
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
 	
-	planeMesh = std::make_unique<PlaneMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
-	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso");
+	tessPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext());
+	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso", L"tess_hs.cso", L"tess_ds.cso");
 	
-	camera->setPosition(100.0f, 50.0f, 0.0f);
-	camera->setRotation(45.0f, -45.0f, 0.0f);
+	camera->setPosition(0.0f, 0.0f, -10.0f);
+	camera->setRotation(0.0f, 0.0f, 0.0f);
 }
 
 bool App1::frame()
@@ -50,11 +47,11 @@ bool App1::render()
 	// Render plane
 	{
 		XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
-		planeWorldMatrix *= XMMatrixScaling(PLANE_SCALE_FACTOR, PLANE_SCALE_FACTOR, PLANE_SCALE_FACTOR);
-		
-		planeMesh->sendData(renderer->getDeviceContext());
+		planeWorldMatrix *= XMMatrixTranslation(0.0f, 0.0f, 10.0f);
+		 
+		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		shader->setShaderParameters(renderer->getDeviceContext(), planeWorldMatrix, viewMatrix, projectionMatrix);
-		shader->render(renderer->getDeviceContext(), planeMesh->getIndexCount());
+		shader->render(renderer->getDeviceContext(), tessPlane->getIndexCount());
 	}
 	
 	// Render GUI

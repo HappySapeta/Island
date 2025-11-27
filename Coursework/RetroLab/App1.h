@@ -5,8 +5,7 @@
 // Includes
 #include "DXF.h"
 #include "src/SimpleShader.h"
-
-class SimpleShader;
+#include "src/QuadTessellationMesh.h"
 
 class App1 : public BaseApplication
 {
@@ -23,7 +22,7 @@ protected:
 	
 private:
 	
-	std::unique_ptr<PlaneMesh> planeMesh;
+	std::unique_ptr<QuadTessellationMesh> tessPlane;
 	std::unique_ptr<SimpleShader> shader;
 
 };
