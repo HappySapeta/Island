@@ -1,5 +1,7 @@
 #include "App1.h"
 
+constexpr int PLANE_SIZE_CONST = 10;
+
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
 	// Call super/parent init function (required!)
@@ -8,8 +10,9 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	tessPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext());
 	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso", L"tess_hs.cso", L"tess_ds.cso");
 	
-	camera->setPosition(0.0f, 0.0f, -10.0f);
-	camera->setRotation(0.0f, 0.0f, 0.0f);
+	camera->setPosition(0.0f, 10.0f, -10.0f);
+	camera->setRotation(45.0f, 0.0f, 0.0f);
+	camera->update();
 }
 
 bool App1::frame()
@@ -47,8 +50,8 @@ bool App1::render()
 	// Render plane
 	{
 		XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
-		planeWorldMatrix *= XMMatrixTranslation(0.0f, 0.0f, 10.0f);
-		planeWorldMatrix *= XMMatrixScaling(static_cast<float>(planeSize), static_cast<float>(planeSize), 1.0f);
+		planeWorldMatrix *= XMMatrixScaling(static_cast<float>(PLANE_SIZE_CONST), static_cast<float>(PLANE_SIZE_CONST), 1.0f);
+		planeWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
 		 
 		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		
@@ -81,7 +84,7 @@ void App1::gui()
 	
 	ImGui::Spacing();
 	
-	ImGui::SliderInt("Plane Size", &planeSize, 1, 100);
+	//ImGui::SliderInt("Plane Size", &planeSize, 1, 100);
 	ImGui::SliderInt2("Tessellation Factors", tessellationFactors.data(), 1, 64);	
 
 	// Render UI
