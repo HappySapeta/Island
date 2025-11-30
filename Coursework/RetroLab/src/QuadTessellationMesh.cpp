@@ -1,38 +1,49 @@
 ﻿#include "QuadTessellationMesh.h"
-#include <array>
+#include <vector>
 
-constexpr uint8_t VERTEX_COUNT = 4;
-constexpr uint8_t INDEX_COUNT = 4;
-
-QuadTessellationMesh::QuadTessellationMesh(ID3D11Device* device, ID3D11DeviceContext* deviceContext)
+QuadTessellationMesh::QuadTessellationMesh(ID3D11Device* device, ID3D11DeviceContext* deviceContext, const uint32_t resolution)
 {
-	vertexCount = VERTEX_COUNT;
-	indexCount = INDEX_COUNT;
+	QuadTessellationMesh::resolution = max(1, resolution);
 	QuadTessellationMesh::initBuffers(device);
 }
 
 void QuadTessellationMesh::initBuffers(ID3D11Device* device)
 {
-	std::array<SimpleVertex, VERTEX_COUNT> vertices;
-	std::array<uint32_t, INDEX_COUNT> indices;
+	vertexCount = (resolution + 1) * (resolution + 1);
+	indexCount = (resolution * resolution) * 4;
+	
+	std::vector<SimpleVertex> vertices(vertexCount);
+	std::vector<uint32_t> indices;
+	indices.reserve(indexCount);
 
-	// Load the vertex array with data.
-	vertices[0].position = XMFLOAT3(-1.0f,  1.0f, 0.0f);
-	vertices[1].position = XMFLOAT3(-1.0f, -1.0f, 0.0f);
-	vertices[2].position = XMFLOAT3( 1.0f, -1.0f, 0.0f);
-	vertices[3].position = XMFLOAT3( 1.0f,  1.0f, 0.0f);
-
-	// Load the index array with data.
-	indices[0] = 0;
-	indices[1] = 1;
-	indices[2] = 2;
-	indices[3] = 3;
-
+	const float edgeLength = 1.0f / resolution;
+	XMFLOAT3 position((-static_cast<int>(resolution)/2.0f) * edgeLength, (resolution/2.0f) * edgeLength, 0.0f);
+	
+	for (uint32_t row = 0; row <= resolution; ++row)
+	{
+		for (uint32_t col = 0; col <= resolution; ++col)
+		{
+			const uint32_t index = col + (row * (resolution + 1));
+			vertices[index].position = position;
+			position.x += edgeLength;
+			
+			if (col < resolution && row < resolution)
+			{
+				indices.push_back({index});
+				indices.push_back({index + (resolution + 1)});
+				indices.push_back({index + (resolution + 2)});
+				indices.push_back({index + 1});
+			}
+		}
+		position.y -= edgeLength;
+		position.x = ((-static_cast<int>(resolution)/2.0f)) * edgeLength;
+	}
+	
 	// Set up the description of the static vertex buffer.
 	D3D11_BUFFER_DESC vertexBufferDesc;
 	{
 		vertexBufferDesc.Usage = D3D11_USAGE_DEFAULT;
-		vertexBufferDesc.ByteWidth = sizeof(SimpleVertex) * VERTEX_COUNT;
+		vertexBufferDesc.ByteWidth = sizeof(SimpleVertex) * vertexCount;
 		vertexBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 		vertexBufferDesc.CPUAccessFlags = 0;
 		vertexBufferDesc.MiscFlags = 0;
@@ -54,7 +65,7 @@ void QuadTessellationMesh::initBuffers(ID3D11Device* device)
 	D3D11_BUFFER_DESC indexBufferDesc;
 	{
 		indexBufferDesc.Usage = D3D11_USAGE_DEFAULT;
-		indexBufferDesc.ByteWidth = sizeof(uint32_t) * INDEX_COUNT;
+		indexBufferDesc.ByteWidth = sizeof(uint32_t) * indexCount;
 		indexBufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
 		indexBufferDesc.CPUAccessFlags = 0;
 		indexBufferDesc.MiscFlags = 0;
