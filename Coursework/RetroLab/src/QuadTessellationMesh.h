@@ -11,7 +11,7 @@ protected:
 	
 public:
 
-	QuadTessellationMesh(ID3D11Device* device, ID3D11DeviceContext* deviceContext);;
+	QuadTessellationMesh(ID3D11Device* device, ID3D11DeviceContext* deviceContext, const uint32_t resolution);
 
 protected:
 
@@ -21,4 +21,7 @@ public:
 
 	void sendData(ID3D11DeviceContext* deviceContext, const D3D_PRIMITIVE_TOPOLOGY top) override;
 
+private:
+	
+	uint32_t resolution = 1;
 };

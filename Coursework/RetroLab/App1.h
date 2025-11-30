@@ -27,7 +27,7 @@ private:
 	std::unique_ptr<QuadTessellationMesh> tessPlane;
 	std::unique_ptr<SimpleShader> shader;
 	
-	//int planeSize = 1;
+	int planeSize = 10;
 	std::array<int, 2> tessellationFactors = {1, 1};
 
 };
