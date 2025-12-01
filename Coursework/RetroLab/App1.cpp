@@ -64,10 +64,11 @@ bool App1::render()
 		 
 		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		
-		shader->setShaderParameters(renderer->getDeviceContext(), 
+		shader->setShaderParameters(
+			renderer->getDeviceContext(), 
 			planeWorldMatrix, viewMatrix, 
 			projectionMatrix, {tessellationFactor, tessellationFactor},
-			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME));
+			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition());
 		shader->render(renderer->getDeviceContext(), tessPlane->getIndexCount());
 	}
 	

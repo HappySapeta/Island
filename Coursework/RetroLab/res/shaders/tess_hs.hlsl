@@ -1,10 +1,17 @@
 // Tessellation hull shader
 
+static const float CAMERA_DISTANCE_SCALE = 10.0f;
+
 cbuffer TessellationFactorBuffer : register(b0)
 {
     int2 tessellationFactors;
     int2 padding;
 }
+
+cbuffer CameraBuffer : register(b1)
+{
+    float4 cameraPosition;
+};
 
 struct ConstantOutputType
 {
@@ -28,13 +35,16 @@ ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, ui
 {
     ConstantOutputType output;
     
-    output.edges[0] = tessellationFactors.x;
-    output.edges[1] = tessellationFactors.x;
-    output.edges[2] = tessellationFactors.x;
-    output.edges[3] = tessellationFactors.x;
+    const float distanceToCamera = clamp(distance(cameraPosition.xyz, inputPatch[patchId].position) / CAMERA_DISTANCE_SCALE, 0.0f, 1.0f);
+    int tessAmount = lerp(tessellationFactors.x, 1, distanceToCamera);
     
-    output.insideEdges[0] = tessellationFactors.x;
-    output.insideEdges[1] = tessellationFactors.x;
+    output.edges[0] = tessAmount;
+    output.edges[1] = tessAmount;
+    output.edges[2] = tessAmount;
+    output.edges[3] = tessAmount;
+    
+    output.insideEdges[0] = tessAmount;
+    output.insideEdges[1] = tessAmount;
     
     return output;
 }

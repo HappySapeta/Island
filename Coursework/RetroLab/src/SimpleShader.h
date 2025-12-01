@@ -15,8 +15,9 @@ public:
 	void setShaderParameters(
 		ID3D11DeviceContext* deviceContext,
 		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix,
-		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors, 
-		ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture);
+		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors,
+		ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture, 
+		XMFLOAT3 cameraWorldPosition);
 	
 protected:
 	
@@ -31,10 +32,16 @@ protected:
 		XMINT2 padding;
 	};
 	
+	struct CameraBufferType
+	{
+		XMFLOAT4 cameraPosition;
+	};
+	
 private:
 	
 	ID3D11Buffer* matrixBuffer;
 	ID3D11Buffer* tessFactorBuffer;
+	ID3D11Buffer* cameraBuffer;
 	ID3D11SamplerState* diffuseSamplerState;
 	ID3D11SamplerState* heightMapSamplerState;
 };

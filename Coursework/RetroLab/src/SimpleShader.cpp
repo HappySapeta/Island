@@ -36,6 +36,17 @@ void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 	tessFactorBufferDesc.StructureByteStride = 0;
 	renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
 	
+	{
+		D3D11_BUFFER_DESC cameraBufferDesc;
+		cameraBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		cameraBufferDesc.ByteWidth = sizeof(CameraBufferType);
+		cameraBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		cameraBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		cameraBufferDesc.MiscFlags = 0;
+		cameraBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&cameraBufferDesc, nullptr, &cameraBuffer);
+	}
+	
 	// Create diffuse texture sampler
 	{
 		D3D11_SAMPLER_DESC samplerDesc;
@@ -70,7 +81,8 @@ void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 void SimpleShader::setShaderParameters(
 	ID3D11DeviceContext* deviceContext, 
 	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
-	const XMINT2& tessellationFactors, ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture)
+	const XMINT2& tessellationFactors, ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture,
+	const XMFLOAT3 cameraWorldPosition)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
 	HRESULT result;
@@ -100,6 +112,15 @@ void SimpleShader::setShaderParameters(
 	
 		deviceContext->Unmap(tessFactorBuffer, 0);
 		deviceContext->HSSetConstantBuffers(0, 1, &tessFactorBuffer);
+	}
+	
+	{
+		result = deviceContext->Map(cameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		CameraBufferType* bufferPtr = static_cast<CameraBufferType*>(mappedSubresource.pData);
+		bufferPtr->cameraPosition = XMFLOAT4(cameraWorldPosition.x, cameraWorldPosition.y, cameraWorldPosition.z, 1.0f);
+	
+		deviceContext->Unmap(cameraBuffer, 0);
+		deviceContext->HSSetConstantBuffers(1, 1, &cameraBuffer);
 	}
 	
 	{
