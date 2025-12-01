@@ -17,7 +17,7 @@ void QuadTessellationMesh::initBuffers(ID3D11Device* device)
 	indices.reserve(indexCount);
 
 	const float edgeLength = 1.0f / resolution;
-	XMFLOAT3 position((-static_cast<int>(resolution)/2.0f) * edgeLength, (resolution/2.0f) * edgeLength, 0.0f);
+	XMFLOAT3 position(-0.5f, 0.5f, 0.0f);
 	
 	for (uint32_t row = 0; row <= resolution; ++row)
 	{
@@ -36,7 +36,7 @@ void QuadTessellationMesh::initBuffers(ID3D11Device* device)
 			}
 		}
 		position.y -= edgeLength;
-		position.x = ((-static_cast<int>(resolution)/2.0f)) * edgeLength;
+		position.x = -0.5f;
 	}
 	
 	// Set up the description of the static vertex buffer.
