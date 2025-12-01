@@ -8,6 +8,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
 	
+	textureMgr->loadTexture(L"test", L"res/test.png");
 	tessPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
 	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso", L"tess_hs.cso", L"tess_ds.cso");
 	
@@ -57,7 +58,10 @@ bool App1::render()
 		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		
 		const XMINT2 tessFactors = {tessellationFactors[0], tessellationFactors[1]};
-		shader->setShaderParameters(renderer->getDeviceContext(), planeWorldMatrix, viewMatrix, projectionMatrix, tessFactors);
+		shader->setShaderParameters(renderer->getDeviceContext(), 
+			planeWorldMatrix, viewMatrix, 
+			projectionMatrix, tessFactors,
+			textureMgr->getTexture(L"test"));
 		shader->render(renderer->getDeviceContext(), tessPlane->getIndexCount());
 	}
 	
