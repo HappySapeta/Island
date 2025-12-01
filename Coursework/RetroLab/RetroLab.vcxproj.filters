@@ -20,13 +20,13 @@
     <FxCompile Include="res\shaders\basic_vs.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="res\shaders\basic_ps.hlsl">
+    <FxCompile Include="res\shaders\mountain_ps.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="res\shaders\tess_hs.hlsl">
+    <FxCompile Include="res\shaders\mountain_hs.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="res\shaders\tess_ds.hlsl">
+    <FxCompile Include="res\shaders\mountain_ds.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>
