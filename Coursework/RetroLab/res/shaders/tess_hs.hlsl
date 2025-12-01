@@ -33,8 +33,8 @@ ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, ui
     output.edges[2] = tessellationFactors.x;
     output.edges[3] = tessellationFactors.x;
     
-    output.insideEdges[0] = tessellationFactors.y;
-    output.insideEdges[1] = tessellationFactors.y;
+    output.insideEdges[0] = tessellationFactors.x;
+    output.insideEdges[1] = tessellationFactors.x;
     
     return output;
 }

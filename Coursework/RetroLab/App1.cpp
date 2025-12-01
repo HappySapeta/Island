@@ -64,10 +64,9 @@ bool App1::render()
 		 
 		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		
-		const XMINT2 tessFactors = {tessellationFactors[0], tessellationFactors[1]};
 		shader->setShaderParameters(renderer->getDeviceContext(), 
 			planeWorldMatrix, viewMatrix, 
-			projectionMatrix, tessFactors,
+			projectionMatrix, {tessellationFactor, tessellationFactor},
 			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME));
 		shader->render(renderer->getDeviceContext(), tessPlane->getIndexCount());
 	}
@@ -97,7 +96,7 @@ void App1::gui()
 	ImGui::Spacing();
 	
 	ImGui::SliderInt("Plane Size", &planeSize, 1, 10);
-	ImGui::SliderInt2("Tessellation Factors", tessellationFactors.data(), 1, 64);	
+	ImGui::SliderInt("Tessellation Factors", &tessellationFactor, 1, 64);	
 
 	// Render UI
 	ImGui::Render();
