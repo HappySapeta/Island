@@ -13,9 +13,9 @@ public:
 		const wchar_t* hullShader, const wchar_t* domainShader);
 	
 	void setShaderParameters(
-		ID3D11DeviceContext* deviceContext,
+		ID3D11DeviceContext* deviceContext, 
 		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix,
-		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors, ID3D11ShaderResourceView* noiseTexture);
+		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors);
 	
 protected:
 	
@@ -34,5 +34,4 @@ private:
 	
 	ID3D11Buffer* matrixBuffer;
 	ID3D11Buffer* tessFactorBuffer;
-	ID3D11SamplerState* samplerState;
 };

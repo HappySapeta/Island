@@ -7,7 +7,6 @@ protected:
 	struct SimpleVertex
 	{
 		XMFLOAT3 position;
-		XMFLOAT2 uv;
 	};
 	
 public:

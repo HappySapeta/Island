@@ -25,7 +25,6 @@ void QuadTessellationMesh::initBuffers(ID3D11Device* device)
 		{
 			const uint32_t index = col + (row * (resolution + 1));
 			vertices[index].position = position;
-			vertices[index].uv = {position.x + 0.5f, 0.5f - position.y};
 			position.x += edgeLength;
 			
 			if (col < resolution && row < resolution)
