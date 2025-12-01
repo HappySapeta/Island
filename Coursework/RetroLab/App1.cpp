@@ -6,8 +6,13 @@ const wchar_t* MOUNTAIN_TEXTURE_PATH = L"res/mountain.png";
 const wchar_t* MOUNTAIN_HEIGHT_MAP_NAME = L"heightMap";
 const wchar_t* MOUNTAIN_HEIGHT_MAP_PATH = L"res/heightMap.png";
 
+const wchar_t* BASIC_VERTEX_SHADER_NAME = L"basic_vs.cso";
+const wchar_t* MOUNTAIN_HULL_SHADER_NAME = L"mountain_hs.cso";
+const wchar_t* MOUNTAIN_DOMAIN_SHADER_NAME = L"mountain_ds.cso";
+const wchar_t* MOUNTAIN_PIXEL_SHADER_NAME = L"mountain_ps.cso";
+
 constexpr int PLANE_SIZE_CONST = 10;
-constexpr uint32_t PLANE_RESOLUTION = 2;
+constexpr uint32_t PLANE_RESOLUTION = 5;
 
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
@@ -17,7 +22,10 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	textureMgr->loadTexture(MOUNTAIN_TEXTURE_NAME, MOUNTAIN_TEXTURE_PATH);
 	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
 	tessPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
-	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso", L"tess_hs.cso", L"tess_ds.cso");
+	shader = std::make_unique<SimpleShader>(
+		renderer->getDevice(), hwnd, 
+		BASIC_VERTEX_SHADER_NAME, MOUNTAIN_PIXEL_SHADER_NAME, 
+		MOUNTAIN_HULL_SHADER_NAME, MOUNTAIN_DOMAIN_SHADER_NAME);
 	
 	camera->setPosition(0.0f, 10.0f, -10.0f);
 	camera->setRotation(45.0f, 0.0f, 0.0f);

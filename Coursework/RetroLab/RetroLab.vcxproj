@@ -256,16 +256,16 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="res\shaders\basic_ps.hlsl">
+    <FxCompile Include="res\shaders\mountain_ps.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="res\shaders\basic_vs.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
     </FxCompile>
-    <FxCompile Include="res\shaders\tess_ds.hlsl">
+    <FxCompile Include="res\shaders\mountain_ds.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Domain</ShaderType>
     </FxCompile>
-    <FxCompile Include="res\shaders\tess_hs.hlsl">
+    <FxCompile Include="res\shaders\mountain_hs.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Hull</ShaderType>
     </FxCompile>
   </ItemGroup>

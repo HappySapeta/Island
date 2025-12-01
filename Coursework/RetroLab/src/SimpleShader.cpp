@@ -117,8 +117,8 @@ void SimpleShader::setShaderParameters(
 	{
 		result = deviceContext->Map(cameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		CameraBufferType* bufferPtr = static_cast<CameraBufferType*>(mappedSubresource.pData);
+		bufferPtr->worldMatrix = worldMatrix;
 		bufferPtr->cameraPosition = XMFLOAT4(cameraWorldPosition.x, cameraWorldPosition.y, cameraWorldPosition.z, 1.0f);
-	
 		deviceContext->Unmap(cameraBuffer, 0);
 		deviceContext->HSSetConstantBuffers(1, 1, &cameraBuffer);
 	}

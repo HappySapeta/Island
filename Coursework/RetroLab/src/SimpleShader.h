@@ -34,6 +34,7 @@ protected:
 	
 	struct CameraBufferType
 	{
+		XMMATRIX worldMatrix;
 		XMFLOAT4 cameraPosition;
 	};
 	

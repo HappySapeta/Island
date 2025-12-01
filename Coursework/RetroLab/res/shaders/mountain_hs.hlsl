@@ -10,6 +10,7 @@ cbuffer TessellationFactorBuffer : register(b0)
 
 cbuffer CameraBuffer : register(b1)
 {
+    matrix worldMatrix;
     float4 cameraPosition;
 };
 
@@ -31,14 +32,22 @@ struct OutputType
     float2 tex : TEXCOORD0;
 };
 
+float3 getWorldPos(const float3 pos)
+{
+    return mul(float4(pos, 1.0f), transpose(worldMatrix));
+}
+
 ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, uint patchId : SV_PrimitiveID)
 {
     ConstantOutputType output;
+   
+    float3 patchCentre = (inputPatch[0].position + inputPatch[1].position + inputPatch[2].position + inputPatch[3].position) / 4.0f;
+    patchCentre = getWorldPos(patchCentre);
     
-    const float distanceToCamera = clamp(distance(cameraPosition.xyz, inputPatch[patchId].position) / CAMERA_DISTANCE_SCALE, 0.0f, 1.0f);
+    const float distanceToCamera = clamp(distance(cameraPosition, patchCentre) / CAMERA_DISTANCE_SCALE, 0.0f, 1.0f);
     int tessAmount = lerp(tessellationFactors.x, 1, distanceToCamera);
     
-    output.edges[0] = tessAmount;
+    output.edges[0] = tessAmount; 
     output.edges[1] = tessAmount;
     output.edges[2] = tessAmount;
     output.edges[3] = tessAmount;
