@@ -15,7 +15,8 @@ public:
 	void setShaderParameters(
 		ID3D11DeviceContext* deviceContext,
 		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix,
-		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors, ID3D11ShaderResourceView* texture);
+		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors, 
+		ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture);
 	
 protected:
 	
@@ -34,5 +35,6 @@ private:
 	
 	ID3D11Buffer* matrixBuffer;
 	ID3D11Buffer* tessFactorBuffer;
-	ID3D11SamplerState* samplerState;
+	ID3D11SamplerState* diffuseSamplerState;
+	ID3D11SamplerState* heightMapSamplerState;
 };

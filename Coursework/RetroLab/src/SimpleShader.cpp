@@ -36,7 +36,7 @@ void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 	tessFactorBufferDesc.StructureByteStride = 0;
 	renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
 	
-	// Create texture sampler
+	// Create diffuse texture sampler
 	{
 		D3D11_SAMPLER_DESC samplerDesc;
 		samplerDesc.Filter = D3D11_FILTER_ANISOTROPIC;
@@ -48,14 +48,29 @@ void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 		samplerDesc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
 		samplerDesc.MinLOD = 0;
 		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-		renderer->CreateSamplerState(&samplerDesc, &samplerState);
+		renderer->CreateSamplerState(&samplerDesc, &diffuseSamplerState);
+	}
+	
+	// Create height map texture sampler
+	{
+		D3D11_SAMPLER_DESC samplerDesc;
+		samplerDesc.Filter = D3D11_FILTER_ANISOTROPIC;
+		samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.MipLODBias = 0.0f;
+		samplerDesc.MaxAnisotropy = 1;
+		samplerDesc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
+		samplerDesc.MinLOD = 0;
+		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+		renderer->CreateSamplerState(&samplerDesc, &heightMapSamplerState);
 	}
 }
 
 void SimpleShader::setShaderParameters(
 	ID3D11DeviceContext* deviceContext, 
 	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
-	const XMINT2& tessellationFactors, ID3D11ShaderResourceView* texture)
+	const XMINT2& tessellationFactors, ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
 	HRESULT result;
@@ -88,7 +103,12 @@ void SimpleShader::setShaderParameters(
 	}
 	
 	{
-		deviceContext->PSSetShaderResources(0, 1, &texture);
-		deviceContext->PSSetSamplers(0, 1, &samplerState);
+		deviceContext->PSSetShaderResources(0, 1, &mountainTexture);
+		deviceContext->PSSetSamplers(0, 1, &diffuseSamplerState);
+	}
+	
+	{
+		deviceContext->DSSetShaderResources(0, 1, &heightMapTexture);
+		deviceContext->DSSetSamplers(0, 1, &heightMapSamplerState);
 	}
 }
