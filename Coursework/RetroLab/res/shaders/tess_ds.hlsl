@@ -21,6 +21,7 @@ struct InputType
 struct OutputType
 {
     float4 position : SV_Position;
+    float4 worldPosition : POSITION1;
 };
 
 [domain("quad")]
@@ -35,9 +36,9 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     
     vertexPosition = lerp(v1, v2, uvCoord.x);
     
-    output.position = mul(float4(vertexPosition, 1.0f), worldMatrix);
-    output.position = mul(output.position, viewMatrix);
+    output.worldPosition = mul(float4(vertexPosition, 1.0f), worldMatrix);
+    output.position = mul(output.worldPosition, viewMatrix);
     output.position = mul(output.position, projectionMatrix);
-
+    
     return output;
 }
