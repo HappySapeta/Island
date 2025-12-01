@@ -21,8 +21,9 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	
 	textureMgr->loadTexture(MOUNTAIN_TEXTURE_NAME, MOUNTAIN_TEXTURE_PATH);
 	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
-	tessPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
-	shader = std::make_unique<SimpleShader>(
+	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
+	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
+	mountainShader = std::make_unique<MountainShader>(
 		renderer->getDevice(), hwnd, 
 		BASIC_VERTEX_SHADER_NAME, MOUNTAIN_PIXEL_SHADER_NAME, 
 		MOUNTAIN_HULL_SHADER_NAME, MOUNTAIN_DOMAIN_SHADER_NAME);
@@ -69,15 +70,15 @@ bool App1::render()
 		XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
 		planeWorldMatrix *= XMMatrixScaling(static_cast<float>(planeSize), static_cast<float>(planeSize), 1.0f);
 		planeWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
-		 
-		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		
-		shader->setShaderParameters(
+		mountainPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
+		waterPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
+		mountainShader->setShaderParameters(
 			renderer->getDeviceContext(), 
 			planeWorldMatrix, viewMatrix, 
 			projectionMatrix, {tessellationFactor, tessellationFactor},
 			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition());
-		shader->render(renderer->getDeviceContext(), tessPlane->getIndexCount());
+		mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 	}
 	
 	// Render GUI

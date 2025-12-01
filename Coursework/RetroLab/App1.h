@@ -3,10 +3,8 @@
 #define _APP1_H
 
 // Includes
-#include <array>
-
 #include "DXF.h"
-#include "src/SimpleShader.h"
+#include "src/MountainShader.h"
 #include "src/QuadTessellationMesh.h"
 
 class App1 : public BaseApplication
@@ -24,8 +22,9 @@ protected:
 	
 private:
 	
-	std::unique_ptr<QuadTessellationMesh> tessPlane;
-	std::unique_ptr<SimpleShader> shader;
+	std::unique_ptr<QuadTessellationMesh> mountainPlane;
+	std::unique_ptr<QuadTessellationMesh> waterPlane;
+	std::unique_ptr<MountainShader> mountainShader;
 	
 	int planeSize = 10;
 	int tessellationFactor = 64;

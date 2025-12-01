@@ -169,7 +169,7 @@
   <ItemGroup>
     <ClCompile Include="App1.cpp" />
     <ClCompile Include="src\QuadTessellationMesh.cpp" />
-    <ClCompile Include="src\SimpleShader.cpp">
+    <ClCompile Include="src\MountainShader.cpp">
       <RuntimeLibrary>MultiThreadedDebugDll</RuntimeLibrary>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <Optimization>Disabled</Optimization>
@@ -248,7 +248,7 @@
   <ItemGroup>
     <ClInclude Include="App1.h" />
     <ClInclude Include="src\QuadTessellationMesh.h" />
-    <ClInclude Include="src\SimpleShader.h" />
+    <ClInclude Include="src\MountainShader.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DXFramework\DXFramework.vcxproj">

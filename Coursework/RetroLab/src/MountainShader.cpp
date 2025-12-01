@@ -1,6 +1,6 @@
-﻿#include "SimpleShader.h"
+﻿#include "MountainShader.h"
 
-SimpleShader::SimpleShader(
+MountainShader::MountainShader(
 	ID3D11Device* device, HWND hwnd, 
 	const wchar_t* vertexShader, const wchar_t* pixelShader, 
 	const wchar_t* hullShader, const wchar_t* domainShader)
@@ -9,7 +9,7 @@ SimpleShader::SimpleShader(
 	initShader(vertexShader, pixelShader, hullShader, domainShader);
 }
 
-void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader)
+void MountainShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader)
 {
 	loadVertexShader(vertexShader);
 	loadPixelShader(pixelShader);
@@ -78,7 +78,7 @@ void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 	}
 }
 
-void SimpleShader::setShaderParameters(
+void MountainShader::setShaderParameters(
 	ID3D11DeviceContext* deviceContext, 
 	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
 	const XMINT2& tessellationFactors, ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture,
