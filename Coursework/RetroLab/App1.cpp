@@ -1,5 +1,11 @@
 #include "App1.h"
 
+const wchar_t* MOUNTAIN_TEXTURE_NAME = L"mountain";
+const wchar_t* MOUNTAIN_TEXTURE_PATH = L"res/mountain.png";
+
+const wchar_t* MOUNTAIN_HEIGHT_MAP_NAME = L"heightMap";
+const wchar_t* MOUNTAIN_HEIGHT_MAP_PATH = L"res/heightMap.png";
+
 constexpr int PLANE_SIZE_CONST = 10;
 constexpr uint32_t PLANE_RESOLUTION = 2;
 
@@ -8,6 +14,8 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
 	
+	textureMgr->loadTexture(MOUNTAIN_TEXTURE_NAME, MOUNTAIN_TEXTURE_PATH);
+	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
 	tessPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
 	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso", L"tess_hs.cso", L"tess_ds.cso");
 	
@@ -56,8 +64,11 @@ bool App1::render()
 		 
 		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		
-		const XMINT2 tessFactors = {tessellationFactors[0], tessellationFactors[1]};
-		shader->setShaderParameters(renderer->getDeviceContext(), planeWorldMatrix, viewMatrix, projectionMatrix, tessFactors);
+		shader->setShaderParameters(
+			renderer->getDeviceContext(), 
+			planeWorldMatrix, viewMatrix, 
+			projectionMatrix, {tessellationFactor, tessellationFactor},
+			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition());
 		shader->render(renderer->getDeviceContext(), tessPlane->getIndexCount());
 	}
 	
@@ -86,7 +97,7 @@ void App1::gui()
 	ImGui::Spacing();
 	
 	ImGui::SliderInt("Plane Size", &planeSize, 1, 10);
-	ImGui::SliderInt2("Tessellation Factors", tessellationFactors.data(), 1, 64);	
+	ImGui::SliderInt("Tessellation Factors", &tessellationFactor, 1, 64);	
 
 	// Render UI
 	ImGui::Render();

@@ -28,7 +28,7 @@ private:
 	std::unique_ptr<SimpleShader> shader;
 	
 	int planeSize = 10;
-	std::array<int, 2> tessellationFactors = {1, 1};
+	int tessellationFactor = 64;
 
 };
 
