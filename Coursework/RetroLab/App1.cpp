@@ -1,13 +1,17 @@
 #include "App1.h"
 
+const wchar_t* NOISE_TEX_NAME = L"noise";
+const wchar_t* NOISE_TEX_PATH = L"res/noise.png";
+
 constexpr int PLANE_SIZE_CONST = 10;
-constexpr uint32_t PLANE_RESOLUTION = 2;
+constexpr uint32_t PLANE_RESOLUTION = 1;
 
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
 	
+	textureMgr->loadTexture(NOISE_TEX_NAME, NOISE_TEX_PATH);
 	tessPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
 	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso", L"tess_hs.cso", L"tess_ds.cso");
 	
@@ -57,7 +61,10 @@ bool App1::render()
 		tessPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		
 		const XMINT2 tessFactors = {tessellationFactors[0], tessellationFactors[1]};
-		shader->setShaderParameters(renderer->getDeviceContext(), planeWorldMatrix, viewMatrix, projectionMatrix, tessFactors);
+		shader->setShaderParameters(
+			renderer->getDeviceContext(), 
+			planeWorldMatrix, viewMatrix, projectionMatrix, 
+			tessFactors, textureMgr->getTexture(NOISE_TEX_NAME));
 		shader->render(renderer->getDeviceContext(), tessPlane->getIndexCount());
 	}
 	

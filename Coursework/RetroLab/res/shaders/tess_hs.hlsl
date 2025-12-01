@@ -15,11 +15,13 @@ struct ConstantOutputType
 struct InputType
 {
     float3 position : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 struct OutputType
 {
     float3 position : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, uint patchId : SV_PrimitiveID)
@@ -47,6 +49,7 @@ OutputType main(InputPatch<InputType, 4> patch, uint pointId : SV_OutputControlP
     OutputType output;
     
     output.position = patch[pointId].position;
+    output.tex = patch[pointId].tex;
     
     return output;
 }

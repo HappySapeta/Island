@@ -35,12 +35,24 @@ void SimpleShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 	tessFactorBufferDesc.MiscFlags = 0;
 	tessFactorBufferDesc.StructureByteStride = 0;
 	renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
+	
+	D3D11_SAMPLER_DESC samplerDesc;
+	samplerDesc.Filter = D3D11_FILTER_ANISOTROPIC;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.MipLODBias = 0.0f;
+	samplerDesc.MaxAnisotropy = 1;
+	samplerDesc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
+	samplerDesc.MinLOD = 0;
+	samplerDesc.MaxLOD = 0;
+	renderer->CreateSamplerState(&samplerDesc, &samplerState);
 }
 
 void SimpleShader::setShaderParameters(
 	ID3D11DeviceContext* deviceContext, 
 	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
-	const XMINT2& tessellationFactors)
+	const XMINT2& tessellationFactors, ID3D11ShaderResourceView* noiseTexture)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
 	HRESULT result;
@@ -70,5 +82,11 @@ void SimpleShader::setShaderParameters(
 	
 		deviceContext->Unmap(tessFactorBuffer, 0);
 		deviceContext->HSSetConstantBuffers(0, 1, &tessFactorBuffer);
+	}
+	
+	// Set noise texture in pixel shader.
+	{
+		deviceContext->PSSetShaderResources(0, 1, &noiseTexture);
+		deviceContext->PSSetSamplers(0, 1, &samplerState);
 	}
 }
