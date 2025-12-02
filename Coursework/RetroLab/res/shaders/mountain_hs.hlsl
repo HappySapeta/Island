@@ -1,6 +1,6 @@
 // Tessellation hull shader
 
-static const float CAMERA_DISTANCE_SCALE = 10.0f;
+static const float CAMERA_DISTANCE_SCALE = 15.0f;
 
 cbuffer TessellationFactorBuffer : register(b0)
 {
@@ -11,7 +11,7 @@ cbuffer TessellationFactorBuffer : register(b0)
 cbuffer CameraBuffer : register(b1)
 {
     matrix worldMatrix;
-    float4 cameraPosition;
+    float4 cameraPosition; 
 };
 
 struct ConstantOutputType
@@ -34,7 +34,7 @@ struct OutputType
 
 float3 getWorldPos(const float3 pos)
 {
-    return mul(float4(pos, 1.0f), transpose(worldMatrix));
+    return mul(float4(pos, 1.0f), worldMatrix).xyz;
 }
 
 ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, uint patchId : SV_PrimitiveID)
@@ -44,8 +44,8 @@ ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, ui
     float3 patchCentre = (inputPatch[0].position + inputPatch[1].position + inputPatch[2].position + inputPatch[3].position) / 4.0f;
     patchCentre = getWorldPos(patchCentre);
     
-    const float distanceToCamera = clamp(distance(cameraPosition, patchCentre) / CAMERA_DISTANCE_SCALE, 0.0f, 1.0f);
-    int tessAmount = lerp(tessellationFactors.x, 1, distanceToCamera);
+    const float distanceToCamera = clamp(distance(cameraPosition.xyz, patchCentre) / CAMERA_DISTANCE_SCALE, 0.0f, 1.0f);
+    int tessAmount = lerp(tessellationFactors.y, tessellationFactors.x, distanceToCamera);
     
     output.edges[0] = tessAmount; 
     output.edges[1] = tessAmount;
@@ -59,7 +59,7 @@ ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, ui
 }
 
 [domain("quad")]
-[partitioning("integer")]
+[partitioning("pow2")]
 [outputtopology("triangle_ccw")]
 [outputcontrolpoints(4)]
 [patchconstantfunc("patchConstantFunction")]

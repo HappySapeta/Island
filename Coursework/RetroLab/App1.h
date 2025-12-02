@@ -6,6 +6,8 @@
 #include "DXF.h"
 #include "src/MountainShader.h"
 #include "src/QuadTessellationMesh.h"
+#include "src/WaterShader.h"
+
 
 class App1 : public BaseApplication
 {
@@ -23,11 +25,12 @@ protected:
 private:
 	
 	std::unique_ptr<QuadTessellationMesh> mountainPlane;
-	std::unique_ptr<QuadTessellationMesh> waterPlane;
+	std::unique_ptr<PlaneMesh> waterPlane;
 	std::unique_ptr<MountainShader> mountainShader;
+	std::unique_ptr<WaterShader> waterShader;
 	
-	int planeSize = 10;
-	int tessellationFactor = 64;
+	int minTessellation = 2;
+	int maxTessellation = 64;
 
 };
 
