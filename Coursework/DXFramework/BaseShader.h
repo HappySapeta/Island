@@ -57,7 +57,7 @@ public:
 	void compute(ID3D11DeviceContext* dc, int x, int y, int z);
 
 protected:
-	virtual void initShader(const wchar_t*, const wchar_t*) = 0;
+	virtual void initShader(const wchar_t*, const wchar_t*, const wchar_t* hullShader, const wchar_t* domainShader) = 0;
 	void loadVertexShader(const wchar_t* filename);		///< Load Vertex shader, for stand position, tex, normal geomtry
 	void loadColourVertexShader(const wchar_t* filename);		///< Load Vertex shader, pre-made for position and colour only
 	void loadTextureVertexShader(const wchar_t* filename);		///< Load Vertex shader, pre-made for position and tex only

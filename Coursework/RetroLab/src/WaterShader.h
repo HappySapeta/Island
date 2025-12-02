@@ -6,21 +6,28 @@ class WaterShader : public BaseShader
 public:
 
 	virtual ~WaterShader() = default;
-
+	
 	WaterShader
 	(
 		ID3D11Device* device, HWND hwnd, 
-		const wchar_t* vertexShader, const wchar_t* pixelShader
+		const wchar_t* vertexShader, const wchar_t* pixelShader,
+		const wchar_t* hullShader, const wchar_t* domainShader
 	);
 	
 	void setShaderParameters(
 		ID3D11DeviceContext* deviceContext,
 		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix,
-		const XMMATRIX& projectionMatrix);
+		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors);
 
 protected:
 
-	virtual void initShader(const wchar_t*, const wchar_t*) override;
+	void initShader
+	(
+		const wchar_t* vertexShader, const wchar_t* pixelShader, 
+		const wchar_t* hullShader, const wchar_t* domainShader
+	);
+	
+	virtual void initShader(const wchar_t*, const wchar_t*) override {};
 
 protected:
 
@@ -28,12 +35,6 @@ protected:
 	{
 		XMINT2 tessellationFactors;
 		XMINT2 padding;
-	};
-
-	struct CameraBufferType
-	{
-		XMMATRIX worldMatrix;
-		XMFLOAT4 cameraPosition;
 	};
 
 private:

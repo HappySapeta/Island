@@ -1,6 +1,8 @@
 struct InputType
 {
     float4 position : SV_POSITION;
+    float4 worldPosition : POSITION1;
+    float2 tex : TEXCOORD0;
 };
 
 float4 main(InputType input) : SV_TARGET

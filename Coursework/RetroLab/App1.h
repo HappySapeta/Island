@@ -25,12 +25,12 @@ protected:
 private:
 	
 	std::unique_ptr<QuadTessellationMesh> mountainPlane;
-	std::unique_ptr<PlaneMesh> waterPlane;
+	std::unique_ptr<QuadTessellationMesh> waterPlane;
 	std::unique_ptr<MountainShader> mountainShader;
 	std::unique_ptr<WaterShader> waterShader;
 	
-	int minTessellation = 2;
-	int maxTessellation = 64;
+	int mountainTessellationFactors[2] = {1, 64};
+	int waterTessellationFactors[2] = {1, 64};
 
 };
 
