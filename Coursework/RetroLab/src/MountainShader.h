@@ -1,13 +1,13 @@
 ﻿#pragma once
 #include <BaseShader.h>
 
-class SimpleShader : public BaseShader
+class MountainShader : public BaseShader
 {
 public:
 
-	virtual ~SimpleShader() = default;
+	virtual ~MountainShader() = default;
 
-	SimpleShader(
+	MountainShader(
 		ID3D11Device* device, HWND hwnd, 
 		const wchar_t* vertexShader, const wchar_t* pixelShader,
 		const wchar_t* hullShader, const wchar_t* domainShader);
