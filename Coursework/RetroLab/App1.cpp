@@ -16,6 +16,7 @@ const wchar_t* WATER_PIXEL_SHADER_NAME = L"water_ps.cso";
 
 constexpr int MOUNTAIN_PLANE_SIZE = 10;
 constexpr uint32_t PLANE_RESOLUTION = 5;
+constexpr float SIM_SPEED = 0.01f;
 
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
@@ -46,6 +47,7 @@ bool App1::frame()
 {
 	bool result;
 
+	simTime += SIM_SPEED;
 	result = BaseApplication::frame();
 	if (!result)
 	{
@@ -97,9 +99,15 @@ bool App1::render()
 		waterWorldMatrix *= XMMatrixTranslation(0.0f, 0.15f, 0.0f);
 		
 		waterPlane->sendData(renderer->getDeviceContext());
-		waterShader->setShaderParameters(
+		waterShader->setShaderParameters
+		(
 			renderer->getDeviceContext(), 
-			waterWorldMatrix, viewMatrix, projectionMatrix);
+			waterWorldMatrix, viewMatrix, projectionMatrix, 
+			simTime, 
+			{0.075f}, 
+			{0.1f}, 
+			{0.05f}
+		);
 		waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 	}
 	

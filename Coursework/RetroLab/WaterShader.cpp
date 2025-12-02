@@ -8,12 +8,59 @@ WaterShader::WaterShader(
 	WaterShader::initShader(vertexShader, pixelShader);
 }
 
-void WaterShader::setShaderParameters(
-	ID3D11DeviceContext* deviceContext, const XMMATRIX& worldMatrix,
-	const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix)
+void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader)
+{
+	loadVertexShader(vertexShader);
+	loadPixelShader(pixelShader);
+	
+	// Create matrix buffer.
+	{
+		D3D11_BUFFER_DESC matrixBufferDesc;
+		matrixBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		matrixBufferDesc.ByteWidth = sizeof(MatrixBufferType);
+		matrixBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		matrixBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		matrixBufferDesc.MiscFlags = 0;
+		matrixBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&matrixBufferDesc, nullptr, &matrixBuffer);
+	}
+	
+	// Create time buffer
+	{
+		D3D11_BUFFER_DESC timeBufferDesc;
+		timeBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		timeBufferDesc.ByteWidth = sizeof(TimeBufferType);
+		timeBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		timeBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		timeBufferDesc.MiscFlags = 0;
+		timeBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&timeBufferDesc, nullptr, &timeBuffer);
+	}
+	
+	// Create params buffer
+	{
+		D3D11_BUFFER_DESC paramsBufferDesc;
+		paramsBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		paramsBufferDesc.ByteWidth = sizeof(ParamsBufferType);
+		paramsBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		paramsBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		paramsBufferDesc.MiscFlags = 0;
+		paramsBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&paramsBufferDesc, nullptr, &paramsBuffer);
+	}
+}
+
+void WaterShader::setShaderParameters
+(
+	ID3D11DeviceContext* deviceContext, 
+	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
+	const float simTime, 
+	const std::array<float, NUM_WAVES>& waveFrequencies, 
+	const std::array<float, NUM_WAVES>& waveSpeeds, 
+	const std::array<float, NUM_WAVES>& waveAmplitudes
+)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
-	HRESULT result;
 	
 	// Set matrix buffer in vertex shader.
 	{
@@ -21,29 +68,40 @@ void WaterShader::setShaderParameters(
 		const XMMATRIX transposeView = XMMatrixTranspose(viewMatrix);
 		const XMMATRIX transposeProjection = XMMatrixTranspose(projectionMatrix);
 		
-		result = deviceContext->Map(matrixBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
-		MatrixBufferType* matrixPtr = static_cast<MatrixBufferType*>(mappedSubresource.pData);
-		matrixPtr->world = transposeWorld;
-		matrixPtr->view = transposeView;
-		matrixPtr->projection = transposeProjection;
+		deviceContext->Map(matrixBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		MatrixBufferType* bufferPtr = static_cast<MatrixBufferType*>(mappedSubresource.pData);
+		bufferPtr->world = transposeWorld;
+		bufferPtr->view = transposeView;
+		bufferPtr->projection = transposeProjection;
 	
 		deviceContext->Unmap(matrixBuffer, 0);
 		deviceContext->VSSetConstantBuffers(0, 1, &matrixBuffer);
 	}
-}
-
-void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader)
-{
-	loadVertexShader(vertexShader);
-	loadPixelShader(pixelShader);
 	
-	// Create matrix buffer.
-	D3D11_BUFFER_DESC matrixBufferDesc;
-	matrixBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-	matrixBufferDesc.ByteWidth = sizeof(MatrixBufferType);
-	matrixBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-	matrixBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-	matrixBufferDesc.MiscFlags = 0;
-	matrixBufferDesc.StructureByteStride = 0;
-	renderer->CreateBuffer(&matrixBufferDesc, nullptr, &matrixBuffer);
+	// Set matrix buffer in vertex shader.
+	{
+		deviceContext->Map(timeBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		TimeBufferType* bufferPtr = static_cast<TimeBufferType*>(mappedSubresource.pData);
+		bufferPtr->time = simTime;
+		bufferPtr->padding = XMFLOAT3(0.0f, 0.0f, 0.0f);
+	
+		deviceContext->Unmap(timeBuffer, 0);
+		deviceContext->VSSetConstantBuffers(1, 1, &timeBuffer);
+	}
+	
+	// Set params buffer in vertex shader.
+	{
+		deviceContext->Map(paramsBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		ParamsBufferType* bufferPtr = static_cast<ParamsBufferType*>(mappedSubresource.pData);
+		
+		for (int w = 0; w < NUM_WAVES; ++w)
+		{
+			bufferPtr->frequences[w] = XMFLOAT4(waveFrequencies[w], 0.0f, 0.0f, 0.0f);
+			bufferPtr->speeds[w] = XMFLOAT4(waveSpeeds[w], 0.0f, 0.0f, 0.0f);
+			bufferPtr->amplitudes[w] = XMFLOAT4(waveAmplitudes[w], 0.0f, 0.0f, 0.0f);
+		}
+	
+		deviceContext->Unmap(paramsBuffer, 0);
+		deviceContext->VSSetConstantBuffers(2, 1, &paramsBuffer);
+	}
 }
