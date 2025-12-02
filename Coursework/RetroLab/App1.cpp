@@ -92,8 +92,8 @@ bool App1::render()
 	// Render water
 	{
 		XMMATRIX waterWorldMatrix = renderer->getWorldMatrix();
-		waterWorldMatrix *= XMMatrixTranslation(-50.0f, 0.0f, -50.0f);
-		waterWorldMatrix *= XMMatrixScaling(0.5f, 0.1f, 0.5f);
+		waterWorldMatrix *= XMMatrixTranslation(-75.0f, 0.0f, -50.0f);
+		waterWorldMatrix *= XMMatrixScaling(0.25f, 1.0f, 0.25f);
 		waterWorldMatrix *= XMMatrixTranslation(0.0f, 0.15f, 0.0f);
 		
 		waterPlane->sendData(renderer->getDeviceContext());
