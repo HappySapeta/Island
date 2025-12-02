@@ -32,6 +32,7 @@ private:
 	int mountainTessellationFactors[2] = {1, 64};
 	int waterTessellationFactors[2] = {1, 64};
 
+	float simulationTime = 0.0f;
 };
 
 #endif

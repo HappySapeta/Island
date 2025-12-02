@@ -40,6 +40,18 @@ void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelSh
 		renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
 	}
 	
+	// Create time buffer.
+	{
+		D3D11_BUFFER_DESC timeBufferDesc;
+		timeBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		timeBufferDesc.ByteWidth = sizeof(TimeBufferType);
+		timeBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		timeBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		timeBufferDesc.MiscFlags = 0;
+		timeBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&timeBufferDesc, nullptr, &timeBuffer);
+	}
+	
 	// Create diffuse texture sampler
 	{
 		D3D11_SAMPLER_DESC samplerDesc;
@@ -52,13 +64,14 @@ void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelSh
 		samplerDesc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
 		samplerDesc.MinLOD = 0;
 		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-		renderer->CreateSamplerState(&samplerDesc, &diffuseSamplerState);
+		renderer->CreateSamplerState(&samplerDesc, &noiseSamplerState);
 	}
 }
 
 void WaterShader::setShaderParameters(
 	ID3D11DeviceContext* deviceContext, const XMMATRIX& worldMatrix,
-	const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors)
+	const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors,
+	ID3D11ShaderResourceView* noiseTexture, const float simTime)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
 	HRESULT result;
@@ -90,8 +103,20 @@ void WaterShader::setShaderParameters(
 		deviceContext->HSSetConstantBuffers(0, 1, &tessFactorBuffer);
 	}
 	
+	// Set time buffer in pixel shader.
+	{
+		result = deviceContext->Map(timeBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		TimeBufferType* bufferPtr = static_cast<TimeBufferType*>(mappedSubresource.pData);
+		bufferPtr->time = simTime;
+		bufferPtr->padding = {0.0f, 0.0f, 0.0f};
+	
+		deviceContext->Unmap(timeBuffer, 0);
+		deviceContext->PSSetConstantBuffers(0, 1, &timeBuffer);
+	}
+	
 	// Set sampler in pixel shader.
 	{
-		//deviceContext->PSSetSamplers(0, 1, &diffuseSamplerState);
+		deviceContext->PSSetShaderResources(0, 1, &noiseTexture);
+		deviceContext->PSSetSamplers(0, 1, &noiseSamplerState);
 	}
 }

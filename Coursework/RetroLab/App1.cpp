@@ -1,5 +1,8 @@
 #include "App1.h"
 
+const wchar_t* NOISE_TEXTURE_NAME = L"noise";
+const wchar_t* NOISE_TEXTURE_PATH = L"res/noise.png";
+
 const wchar_t* MOUNTAIN_TEXTURE_NAME = L"mountain";
 const wchar_t* MOUNTAIN_TEXTURE_PATH = L"res/mountain.png";
 
@@ -26,6 +29,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
 	
+	textureMgr->loadTexture(NOISE_TEXTURE_NAME, NOISE_TEXTURE_PATH);
 	textureMgr->loadTexture(MOUNTAIN_TEXTURE_NAME, MOUNTAIN_TEXTURE_PATH);
 	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
 	
@@ -48,6 +52,8 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	
 	camera->setPosition(0.0f, 10.0f, -10.0f);
 	camera->setRotation(45.0f, 0.0f, 0.0f);
+	//camera->setPosition(0.0f, 10.0f, 0.0f);
+	//camera->setRotation(90.0f, 0.0f, 0.0f);
 	camera->update();
 }
 
@@ -61,6 +67,7 @@ bool App1::frame()
 		return false;
 	}
 	
+	simulationTime += 0.01f;
 	// Render the graphics.
 	result = render();
 	if (!result)
@@ -109,7 +116,11 @@ bool App1::render()
 		XMINT2 tessellationFactors = {waterTessellationFactors[0], waterTessellationFactors[1]};
 		
 		waterPlane->sendData(renderer->getDeviceContext(), D3D_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
-		waterShader->setShaderParameters(renderer->getDeviceContext(), waterWorldMatrix, viewMatrix, projectionMatrix, tessellationFactors);
+		waterShader->setShaderParameters
+		(
+			renderer->getDeviceContext(), waterWorldMatrix, viewMatrix, projectionMatrix, 
+			tessellationFactors, textureMgr->getTexture(NOISE_TEXTURE_NAME), simulationTime 
+		);
 		waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 	}
 	

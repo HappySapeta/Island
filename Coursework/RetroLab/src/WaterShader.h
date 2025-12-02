@@ -17,7 +17,8 @@ public:
 	void setShaderParameters(
 		ID3D11DeviceContext* deviceContext,
 		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix,
-		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors);
+		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors,
+		ID3D11ShaderResourceView* noiseTexture, const float simTime);
 
 protected:
 
@@ -36,13 +37,18 @@ protected:
 		XMINT2 tessellationFactors;
 		XMINT2 padding;
 	};
+	
+	struct TimeBufferType
+	{
+		float time;
+		XMFLOAT3 padding;
+	};
 
 private:
 
 	ID3D11Buffer* matrixBuffer;
+	ID3D11Buffer* timeBuffer;
 	ID3D11Buffer* tessFactorBuffer;
-	ID3D11Buffer* cameraBuffer;
-	ID3D11SamplerState* diffuseSamplerState;
-	ID3D11SamplerState* heightMapSamplerState;
+	ID3D11SamplerState* noiseSamplerState;
 };
 
