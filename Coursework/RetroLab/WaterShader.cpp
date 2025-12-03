@@ -7,18 +7,23 @@ static constexpr ParamsArray amplitudes	{XMFLOAT4{ 1.0,   0.0, 0.0, 0.0 }, XMFLO
 static constexpr ParamsArray waveLengths{XMFLOAT4{ 100.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 20.0, 0.0,  0.0, 0.0 }, XMFLOAT4{ 10.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 1.0,  0.0, 0.0, 0.0 }};
 static constexpr ParamsArray speeds		{XMFLOAT4{ 20.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 10.0, 0.0,  0.0, 0.0 }, XMFLOAT4{ 5.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 2.0,  0.0, 0.0, 0.0 }};
  
-WaterShader::WaterShader(
+WaterShader::WaterShader
+(
 	ID3D11Device* device, HWND hwnd,
-	const wchar_t* vertexShader, const wchar_t* pixelShader)
+	const wchar_t* vertexShader, const wchar_t* pixelShader, 
+	const wchar_t* hullShader, const wchar_t* domainShader
+)
 	:BaseShader(device, hwnd)
 {
-	WaterShader::initShader(vertexShader, pixelShader);
+	WaterShader::initShader(vertexShader, pixelShader, hullShader, domainShader);
 }
 
-void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader)
+void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader)
 {
 	loadVertexShader(vertexShader);
 	loadPixelShader(pixelShader);
+	loadHullShader(hullShader);
+	loadDomainShader(domainShader);
 	
 	// Create matrix buffer.
 	{
@@ -32,7 +37,19 @@ void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelSh
 		renderer->CreateBuffer(&matrixBufferDesc, nullptr, &matrixBuffer);
 	}
 	
-	// Create time buffer
+	// Create tessellation factor buffer.
+	{
+		D3D11_BUFFER_DESC tessFactorBufferDesc;
+		tessFactorBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		tessFactorBufferDesc.ByteWidth = sizeof(TessellationFactorBufferType);
+		tessFactorBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		tessFactorBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		tessFactorBufferDesc.MiscFlags = 0;
+		tessFactorBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
+	}
+	
+	// Create time buffer.
 	{
 		D3D11_BUFFER_DESC timeBufferDesc;
 		timeBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
@@ -63,12 +80,13 @@ void WaterShader::setShaderParameters
 	const XMMATRIX& worldMatrix, 
 	const XMMATRIX& viewMatrix, 
 	const XMMATRIX& projectionMatrix,
-	const float simTime
+	const float simTime,
+	const XMINT2& tessellationFactors
 )
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
 	
-	// Set matrix buffer in vertex shader.
+	// Set matrix buffer in domain shader.
 	{
 		const XMMATRIX transposeWorld = XMMatrixTranspose(worldMatrix);
 		const XMMATRIX transposeView = XMMatrixTranspose(viewMatrix);
@@ -81,10 +99,10 @@ void WaterShader::setShaderParameters
 		bufferPtr->projection = transposeProjection;
 	
 		deviceContext->Unmap(matrixBuffer, 0);
-		deviceContext->VSSetConstantBuffers(0, 1, &matrixBuffer);
+		deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
 	}
 	
-	// Set matrix buffer in vertex shader.
+	// Set time buffer in domain shader.
 	{
 		deviceContext->Map(timeBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		TimeBufferType* bufferPtr = static_cast<TimeBufferType*>(mappedSubresource.pData);
@@ -92,10 +110,10 @@ void WaterShader::setShaderParameters
 		bufferPtr->padding = XMFLOAT3(0.0f, 0.0f, 0.0f);
 	
 		deviceContext->Unmap(timeBuffer, 0);
-		deviceContext->VSSetConstantBuffers(1, 1, &timeBuffer);
+		deviceContext->DSSetConstantBuffers(1, 1, &timeBuffer);
 	}
 	
-	// Set params buffer in vertex shader.
+	// Set params buffer in domain shader.
 	{
 		deviceContext->Map(paramsBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		ParamsBufferType* bufferPtr = static_cast<ParamsBufferType*>(mappedSubresource.pData);
@@ -110,6 +128,17 @@ void WaterShader::setShaderParameters
 		}
 	
 		deviceContext->Unmap(paramsBuffer, 0);
-		deviceContext->VSSetConstantBuffers(2, 1, &paramsBuffer);
+		deviceContext->DSSetConstantBuffers(2, 1, &paramsBuffer);
+	}
+	
+	// Set tessellation factor buffer in hull shader.
+	{
+		deviceContext->Map(tessFactorBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		TessellationFactorBufferType* bufferPtr = static_cast<TessellationFactorBufferType*>(mappedSubresource.pData);
+		bufferPtr->tessellationFactors = tessellationFactors;
+		bufferPtr->padding = XMINT2(0,0);
+	
+		deviceContext->Unmap(tessFactorBuffer, 0);
+		deviceContext->HSSetConstantBuffers(0, 1, &tessFactorBuffer);
 	}
 }

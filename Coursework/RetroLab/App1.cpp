@@ -10,13 +10,14 @@ const wchar_t* BASIC_VERTEX_SHADER_NAME = L"basic_vs.cso";
 const wchar_t* MOUNTAIN_HULL_SHADER_NAME = L"mountain_hs.cso";
 const wchar_t* MOUNTAIN_DOMAIN_SHADER_NAME = L"mountain_ds.cso";
 const wchar_t* MOUNTAIN_PIXEL_SHADER_NAME = L"mountain_ps.cso";
-
-const wchar_t* WATER_VERTEX_SHADER_NAME = L"water_vs.cso";
+const wchar_t* WATER_HULL_SHADER_NAME = L"water_hs.cso";
+const wchar_t* WATER_DOMAIN_SHADER_NAME = L"water_ds.cso";
 const wchar_t* WATER_PIXEL_SHADER_NAME = L"water_ps.cso";
 
 constexpr int MOUNTAIN_PLANE_SIZE = 40;
-constexpr uint32_t PLANE_RESOLUTION = 5;
-constexpr int WATER_PLANE_RESOLUTION = 1000;
+constexpr int WATER_PLANE_SIZE = 40;
+constexpr int PLANE_RESOLUTION = 5;
+constexpr int WATER_PLANE_RESOLUTION = 5;
 constexpr float SIM_SPEED = 0.01f;
 
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
@@ -28,16 +29,25 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
 	
 	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
-	waterPlane = std::make_unique<PlaneMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_PLANE_RESOLUTION);
+	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_PLANE_RESOLUTION);
 	
-	mountainShader = std::make_unique<MountainShader>(
+	mountainShader = std::make_unique<MountainShader>
+	(
 		renderer->getDevice(), hwnd, 
-		BASIC_VERTEX_SHADER_NAME, MOUNTAIN_PIXEL_SHADER_NAME, 
-		MOUNTAIN_HULL_SHADER_NAME, MOUNTAIN_DOMAIN_SHADER_NAME);
+		BASIC_VERTEX_SHADER_NAME, 
+		MOUNTAIN_PIXEL_SHADER_NAME, 
+		MOUNTAIN_HULL_SHADER_NAME, 
+		MOUNTAIN_DOMAIN_SHADER_NAME
+	);
 	
-	waterShader = std::make_unique<WaterShader>(
+	waterShader = std::make_unique<WaterShader>
+	(
 		renderer->getDevice(), hwnd,
-		WATER_VERTEX_SHADER_NAME, WATER_PIXEL_SHADER_NAME);
+		BASIC_VERTEX_SHADER_NAME, 
+		WATER_PIXEL_SHADER_NAME, 
+		WATER_HULL_SHADER_NAME, 
+		WATER_DOMAIN_SHADER_NAME
+	);
 	
 	camera->setPosition(0.0f, 10.0f, -10.0f);
 	camera->setRotation(45.0f, 0.0f, 0.0f);
@@ -84,27 +94,29 @@ bool App1::render()
 		planeWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
 		
 		mountainPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
-		mountainShader->setShaderParameters(
+		mountainShader->setShaderParameters
+		(
 			renderer->getDeviceContext(), 
 			planeWorldMatrix, viewMatrix, 
-			projectionMatrix, {minTessellation, maxTessellation},
-			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition());
+			projectionMatrix, {mountainMinTess, mountainMaxTess},
+			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition()
+		);
 		mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 	}
 	
 	// Render water
 	{
 		XMMATRIX waterWorldMatrix = renderer->getWorldMatrix();
-		waterWorldMatrix *= XMMatrixTranslation(-500.0f, 1.0f, -500.0f);
-		waterWorldMatrix *= XMMatrixScaling(0.125f, 1.0f, 0.125f);
-		waterWorldMatrix *= XMMatrixTranslation(0.0f, 0.15f, 0.0f);
+		waterWorldMatrix *= XMMatrixScaling(static_cast<float>(WATER_PLANE_SIZE), static_cast<float>(WATER_PLANE_SIZE), 1.0f);
+		waterWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
 		
-		waterPlane->sendData(renderer->getDeviceContext());
+		waterPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 		waterShader->setShaderParameters
 		(
 			renderer->getDeviceContext(), 
 			waterWorldMatrix, viewMatrix, projectionMatrix, 
-			simTime
+			simTime,
+			XMINT2{waterTess, waterTess}
 		);
 		waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 	}
@@ -132,8 +144,9 @@ void App1::gui()
 	
 	ImGui::Spacing();
 	
-	ImGui::SliderInt("Minimum Tessellation", &minTessellation, 1, 64);
-	ImGui::SliderInt("Maximum Tessellation", &maxTessellation, 1, 64);
+	ImGui::SliderInt("Minimum Tessellation", &mountainMinTess, 1, 64);
+	ImGui::SliderInt("Maximum Tessellation", &mountainMaxTess, 1, 64);
+	ImGui::SliderInt("Water Tessellation", &waterTess, 1, 64);
 
 	// Render UI
 	ImGui::Render();

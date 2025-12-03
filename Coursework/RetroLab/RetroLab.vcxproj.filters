@@ -31,10 +31,13 @@
     <FxCompile Include="res\shaders\mountain_ds.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="res\shaders\water_vs.hlsl">
+    <FxCompile Include="res\shaders\water_ps.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="res\shaders\water_ps.hlsl">
+    <FxCompile Include="res\shaders\water_ds.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="res\shaders\water_hs.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>
