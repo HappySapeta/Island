@@ -88,6 +88,8 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
         float2 texCoord2 = lerp(patch[3].tex, patch[2].tex, uvCoord.y);
         float2 tex = lerp(texCoord1, texCoord2, uvCoord.x);
         
+        vertexPosition.z += totalHeight(vertexPosition);
+        
         output.worldPosition = mul(float4(vertexPosition, 1.0f), worldMatrix);
         output.position = mul(output.worldPosition, viewMatrix);
         output.position = mul(output.position, projectionMatrix);

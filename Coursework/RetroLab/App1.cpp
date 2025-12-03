@@ -101,7 +101,7 @@ bool App1::render()
 			projectionMatrix, {mountainMinTess, mountainMaxTess},
 			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition()
 		);
-		mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
+		//mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 	}
 	
 	// Render water

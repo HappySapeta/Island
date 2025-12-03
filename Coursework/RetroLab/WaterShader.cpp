@@ -1,11 +1,11 @@
 #include "src/WaterShader.h"
 #include <array>
 
-static constexpr ParamsArray origins	{XMFLOAT4{ 0.0,   0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0,  0.0,  0.0, 0.0 }, XMFLOAT4{ 0.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0,  0.0, 0.0, 0.0 }};
-static constexpr ParamsArray directions	{XMFLOAT4{ 1.0,   0.0, 0.0, 0.0 }, XMFLOAT4{ 1.0,  0.0, -1.0, 0.0 }, XMFLOAT4{ 1.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0,  0.0, 1.0, 0.0 }};
-static constexpr ParamsArray amplitudes	{XMFLOAT4{ 1.0,   0.0, 0.0, 0.0 }, XMFLOAT4{ 0.5,  0.0,  0.0, 0.0 }, XMFLOAT4{ 0.2,  0.0, 0.0, 0.0 }, XMFLOAT4{ 0.1,  0.0, 0.0, 0.0 }};
-static constexpr ParamsArray waveLengths{XMFLOAT4{ 100.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 20.0, 0.0,  0.0, 0.0 }, XMFLOAT4{ 10.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 1.0,  0.0, 0.0, 0.0 }};
-static constexpr ParamsArray speeds		{XMFLOAT4{ 20.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 10.0, 0.0,  0.0, 0.0 }, XMFLOAT4{ 5.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 2.0,  0.0, 0.0, 0.0 }};
+static constexpr ParamsArray origins	{XMFLOAT4{ 0.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0, 0.0, 0.0, 0.0 }};
+static constexpr ParamsArray directions	{XMFLOAT4{ 1.0, 0.0, 1.0, 0.0 }, XMFLOAT4{ 1.0, 0.0, -1.0, 0.0 }, XMFLOAT4{ 1.0, 0.0, 1.0, 0.0 }, XMFLOAT4{ 1.0, 0.0, 1.0, 0.0 }};
+static constexpr ParamsArray amplitudes	{XMFLOAT4{ 0.2, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.05, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.02, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.01, 0.0, 0.0, 0.0 }};
+static constexpr ParamsArray waveLengths{XMFLOAT4{ 0.1,0.0, 0.0, 0.0 }, XMFLOAT4{ 0.05, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.02, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.01, 0.0, 0.0, 0.0 }};
+static constexpr ParamsArray speeds		{XMFLOAT4{ 0.1, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.02, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.01, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.002,0.0, 0.0, 0.0 }};
  
 WaterShader::WaterShader
 (
