@@ -48,7 +48,7 @@ struct OutputType
 
 float waveHeight(const float3 pos, const int w)
 {
-    const float2 displacement = pos.xz - origins[w].xz;
+    const float2 displacement = pos.xy;
     const float position = dot(normalize(directions[w].xz), displacement);
     
     const float frequency = 2.0 / waveLengths[w].x;
