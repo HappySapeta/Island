@@ -1,7 +1,14 @@
 #include "src/WaterShader.h"
+#include <array>
 
+static constexpr ParamsArray origins	{XMFLOAT4{ 0.0,   0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0,  0.0,  0.0, 0.0 }, XMFLOAT4{ 0.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0,  0.0, 0.0, 0.0 }};
+static constexpr ParamsArray directions	{XMFLOAT4{ 1.0,   0.0, 0.0, 0.0 }, XMFLOAT4{ 1.0,  0.0, -1.0, 0.0 }, XMFLOAT4{ 1.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0,  0.0, 1.0, 0.0 }};
+static constexpr ParamsArray amplitudes	{XMFLOAT4{ 1.0,   0.0, 0.0, 0.0 }, XMFLOAT4{ 0.5,  0.0,  0.0, 0.0 }, XMFLOAT4{ 0.2,  0.0, 0.0, 0.0 }, XMFLOAT4{ 0.1,  0.0, 0.0, 0.0 }};
+static constexpr ParamsArray waveLengths{XMFLOAT4{ 100.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 20.0, 0.0,  0.0, 0.0 }, XMFLOAT4{ 10.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 1.0,  0.0, 0.0, 0.0 }};
+static constexpr ParamsArray speeds		{XMFLOAT4{ 20.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 10.0, 0.0,  0.0, 0.0 }, XMFLOAT4{ 5.0,  0.0, 0.0, 0.0 }, XMFLOAT4{ 2.0,  0.0, 0.0, 0.0 }};
+ 
 WaterShader::WaterShader(
-	ID3D11Device* device, HWND hwnd, 
+	ID3D11Device* device, HWND hwnd,
 	const wchar_t* vertexShader, const wchar_t* pixelShader)
 	:BaseShader(device, hwnd)
 {
@@ -53,11 +60,10 @@ void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelSh
 void WaterShader::setShaderParameters
 (
 	ID3D11DeviceContext* deviceContext, 
-	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
-	const float simTime, 
-	const std::array<float, NUM_WAVES>& waveFrequencies, 
-	const std::array<float, NUM_WAVES>& waveSpeeds, 
-	const std::array<float, NUM_WAVES>& waveAmplitudes
+	const XMMATRIX& worldMatrix, 
+	const XMMATRIX& viewMatrix, 
+	const XMMATRIX& projectionMatrix,
+	const float simTime
 )
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
@@ -96,9 +102,11 @@ void WaterShader::setShaderParameters
 		
 		for (int w = 0; w < NUM_WAVES; ++w)
 		{
-			bufferPtr->frequences[w] = XMFLOAT4(waveFrequencies[w], 0.0f, 0.0f, 0.0f);
-			bufferPtr->speeds[w] = XMFLOAT4(waveSpeeds[w], 0.0f, 0.0f, 0.0f);
-			bufferPtr->amplitudes[w] = XMFLOAT4(waveAmplitudes[w], 0.0f, 0.0f, 0.0f);
+			bufferPtr->origins[w] = origins[w];
+			bufferPtr->directions[w] = directions[w];
+			bufferPtr->amplitudes[w] = amplitudes[w];
+			bufferPtr->waveLengths[w] = waveLengths[w];
+			bufferPtr->speeds[w] = speeds[w];
 		}
 	
 		deviceContext->Unmap(paramsBuffer, 0);

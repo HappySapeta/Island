@@ -14,8 +14,9 @@ const wchar_t* MOUNTAIN_PIXEL_SHADER_NAME = L"mountain_ps.cso";
 const wchar_t* WATER_VERTEX_SHADER_NAME = L"water_vs.cso";
 const wchar_t* WATER_PIXEL_SHADER_NAME = L"water_ps.cso";
 
-constexpr int MOUNTAIN_PLANE_SIZE = 10;
+constexpr int MOUNTAIN_PLANE_SIZE = 40;
 constexpr uint32_t PLANE_RESOLUTION = 5;
+constexpr int WATER_PLANE_RESOLUTION = 1000;
 constexpr float SIM_SPEED = 0.01f;
 
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
@@ -27,7 +28,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
 	
 	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
-	waterPlane = std::make_unique<PlaneMesh>(renderer->getDevice(), renderer->getDeviceContext(), 100);
+	waterPlane = std::make_unique<PlaneMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_PLANE_RESOLUTION);
 	
 	mountainShader = std::make_unique<MountainShader>(
 		renderer->getDevice(), hwnd, 
@@ -94,8 +95,8 @@ bool App1::render()
 	// Render water
 	{
 		XMMATRIX waterWorldMatrix = renderer->getWorldMatrix();
-		waterWorldMatrix *= XMMatrixTranslation(-75.0f, 0.0f, -50.0f);
-		waterWorldMatrix *= XMMatrixScaling(0.25f, 1.0f, 0.25f);
+		waterWorldMatrix *= XMMatrixTranslation(-500.0f, 1.0f, -500.0f);
+		waterWorldMatrix *= XMMatrixScaling(0.125f, 1.0f, 0.125f);
 		waterWorldMatrix *= XMMatrixTranslation(0.0f, 0.15f, 0.0f);
 		
 		waterPlane->sendData(renderer->getDeviceContext());
@@ -103,10 +104,7 @@ bool App1::render()
 		(
 			renderer->getDeviceContext(), 
 			waterWorldMatrix, viewMatrix, projectionMatrix, 
-			simTime, 
-			{0.075f}, 
-			{0.1f}, 
-			{0.05f}
+			simTime
 		);
 		waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 	}

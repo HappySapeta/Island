@@ -1,8 +1,9 @@
 #pragma once
 #include <BaseShader.h>
-#include <array>
 
-constexpr int NUM_WAVES = 1;
+constexpr int NUM_WAVES = 4;
+
+typedef std::array<XMFLOAT4, NUM_WAVES> ParamsArray;
 
 class WaterShader : public BaseShader
 {
@@ -19,11 +20,10 @@ public:
 	void setShaderParameters
 	(
 		ID3D11DeviceContext* deviceContext, 
-		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
-		const float simTime, 
-		const std::array<float, NUM_WAVES>& waveFrequencies, 
-		const std::array<float, NUM_WAVES>& waveSpeeds, 
-		const std::array<float, NUM_WAVES>& waveAmplitudes
+		const XMMATRIX& worldMatrix, 
+		const XMMATRIX& viewMatrix, 
+		const XMMATRIX& projectionMatrix,
+		const float simTime
 	);
 
 protected:
@@ -40,9 +40,11 @@ protected:
 	
 	struct ParamsBufferType
 	{
-		XMFLOAT4 frequences[NUM_WAVES];
-		XMFLOAT4 speeds[NUM_WAVES];
+		XMFLOAT4 origins[NUM_WAVES];
+		XMFLOAT4 directions[NUM_WAVES];
 		XMFLOAT4 amplitudes[NUM_WAVES];
+		XMFLOAT4 waveLengths[NUM_WAVES];
+		XMFLOAT4 speeds[NUM_WAVES];
 	};
 
 private:
