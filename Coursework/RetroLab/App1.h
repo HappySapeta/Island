@@ -3,6 +3,8 @@
 #define _APP1_H
 
 // Includes
+#include <array>
+
 #include "DXF.h"
 #include "src/MountainShader.h"
 #include "src/QuadTessellationMesh.h"
@@ -34,6 +36,12 @@ private:
 	int mountainMinTess = 2;
 	int mountainMaxTess = 64;
 	int waterTess = 16;
+	
+	std::array<float[2], NUM_WAVES> waveOrigins = {};
+	std::array<float[2], NUM_WAVES> waveDirections = {};
+	std::array<float, NUM_WAVES> waveAmplitudes = {0.2f, 0.2f, 0.02f, 0.01f};
+	std::array<float, NUM_WAVES> waveLengths = {0.1f, 0.1f, 0.02f, 0.01f};
+	std::array<float, NUM_WAVES> waveSpeeds = {0.1f, 0.1f, 0.1f, 0.1f};
 	
 	float simTime = 0.0f;
 };

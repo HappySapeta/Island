@@ -59,7 +59,7 @@ ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, ui
 }
 
 [domain("quad")]
-[partitioning("pow2")]
+[partitioning("fractional_even")]
 [outputtopology("triangle_ccw")]
 [outputcontrolpoints(4)]
 [patchconstantfunc("patchConstantFunction")]

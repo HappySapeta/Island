@@ -1,5 +1,7 @@
 #include "App1.h"
 
+#include <format>
+
 const wchar_t* MOUNTAIN_TEXTURE_NAME = L"mountain";
 const wchar_t* MOUNTAIN_TEXTURE_PATH = L"res/mountain.png";
 
@@ -119,7 +121,7 @@ bool App1::render()
 			simTime,
 			XMINT2{waterTess, waterTess}
 		);
-		//waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
+		waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 	}
 	
 	// Render GUI
@@ -139,7 +141,6 @@ void App1::gui()
 	renderer->getDeviceContext()->DSSetShader(NULL, NULL, 0);
 
 	// Build UI
-	ImGui::SetWindowPos({0, 0}, 0);
 	ImGui::Text("FPS: %.2f", timer->getFPS());
 	ImGui::Checkbox("Wireframe mode", &wireframeToggle);
 	
@@ -149,6 +150,27 @@ void App1::gui()
 	ImGui::SliderInt("Maximum Tessellation", &mountainMaxTess, 1, 64);
 	ImGui::SliderInt("Water Tessellation", &waterTess, 1, 64);
 
+	ImGui::Spacing();
+	for (int w = 0; w < NUM_WAVES; ++w)
+	{
+		std::string Label = std::format("Wave {} Origin", w + 1);
+		ImGui::InputFloat2(Label.c_str(), waveOrigins[w]);
+		
+		Label = std::format("Wave {} Direction", w + 1);
+		ImGui::InputFloat2(Label.c_str(), waveDirections[w]);
+		
+		Label = std::format("Wave {} Wavelength", w + 1);
+		ImGui::InputFloat(Label.c_str(), &waveLengths[w]);
+		
+		Label = std::format("Wave {} Amplitude", w + 1);
+		ImGui::InputFloat(Label.c_str(), &waveAmplitudes[w]);
+		
+		Label = std::format("Wave {} Speed", w + 1);
+		ImGui::InputFloat(Label.c_str(), &waveSpeeds[w]);
+		
+		ImGui::Spacing();
+	}
+	
 	// Render UI
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
