@@ -119,7 +119,7 @@ bool App1::render()
 			simTime,
 			XMINT2{waterTess, waterTess}
 		);
-		waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
+		//waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 	}
 	
 	// Render GUI
