@@ -89,7 +89,7 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
         float4 neighborY = getWorldVertexPosition(float2(uvCoord.x, uvCoord.y - step), patch);
         float3 tangent = normalize((neighborX - vertexWorldPosition).xyz);
         float3 bitangent = normalize((neighborY - vertexWorldPosition).xyz);
-        float3 normal = normalize(cross(tangent, bitangent));
+        float3 normal = normalize(cross(bitangent, tangent));
         output.normal = normal;
     }
     

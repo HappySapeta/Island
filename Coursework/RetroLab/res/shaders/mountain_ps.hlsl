@@ -13,5 +13,5 @@ struct InputType
 float4 main(InputType input) : SV_TARGET
 {
     float4 color = mountainTexture0.Sample(sampler0, input.tex);
-    return float4(-input.normal.x, -input.normal.y, -input.normal.z, 1.0f);
+    return color;
 }
