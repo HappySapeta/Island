@@ -12,12 +12,13 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
 	
 	initWaveCharacteristics(false);
+	randomizeWaveDirections();
 	
 	textureMgr->loadTexture(MOUNTAIN_TEXTURE_NAME, MOUNTAIN_TEXTURE_PATH);
 	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
 	
-	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
-	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_PLANE_RESOLUTION);
+	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), MOUNTAIN_RESOLUTION);
+	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_RESOLUITON);
 	
 	mountainShader = std::make_unique<MountainShader>
 	(
@@ -37,8 +38,13 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 		WATER_DOMAIN_SHADER_NAME
 	);
 	
-	camera->setPosition(0.0f, 10.0f, -10.0f);
-	camera->setRotation(45.0f, 0.0f, 0.0f);
+	directionalLight = std::make_unique<Light>();
+	directionalLight->setAmbientColour(0.1f, 0.1f, 0.1f, 1.0f);
+	directionalLight->setDiffuseColour(1.0f, 1.0f, 1.0f, 1.0f);
+	directionalLight->setDirection(-1.0f, -0.5f, 1.0f);
+	
+	camera->setPosition(0.0f, 5.0f, -50.0f);
+	camera->setRotation(0.0f, 0.0f, 0.0f);
 	camera->update();
 }
 
@@ -86,7 +92,13 @@ bool App1::frame()
 
 void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
 {
+	if (!shouldRenderMountain)
+	{
+		return;
+	}
+	
 	XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
+	
 	planeWorldMatrix *= XMMatrixScaling(static_cast<float>(MOUNTAIN_PLANE_SIZE), static_cast<float>(MOUNTAIN_PLANE_SIZE), 1.0f);
 	planeWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
 		
@@ -96,17 +108,23 @@ void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projection
 		renderer->getDeviceContext(), 
 		planeWorldMatrix, viewMatrix, 
 		projectionMatrix, {mountainMinTess, mountainMaxTess},
-		textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition()
+		textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME),
+		directionalLight.get(), camera
 	);
 	mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 }
 
 void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
 {
+	if (!shouldRenderWater)
+	{
+		return;
+	}
+	
 	XMMATRIX waterWorldMatrix = renderer->getWorldMatrix();
 	waterWorldMatrix *= XMMatrixScaling(static_cast<float>(WATER_PLANE_SIZE), static_cast<float>(WATER_PLANE_SIZE), 1.0f);
 	waterWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
-	waterWorldMatrix *= XMMatrixTranslation(0.0f, 1.0f, 0.0f);
+	waterWorldMatrix *= XMMatrixTranslation(0.0f, waterPlaneOffsetY, 0.0f);
 		
 	waterPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
 	waterShader->setShaderParameters
@@ -115,10 +133,8 @@ void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMat
 		waterWorldMatrix, viewMatrix, projectionMatrix, 
 		simTime,
 		XMINT2{waterTess, waterTess},
-		waveDirections,
-		waveAmplitudes,
-		waveLengths,
-		waveSpeeds
+		waveDirections, waveAmplitudes, waveLengths, waveSpeeds,
+		directionalLight.get(), camera
 	);
 	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 }
@@ -147,6 +163,20 @@ bool App1::render()
 	return true;
 }
 
+void App1::randomizeWaveDirections()
+{
+	std::mt19937 randomGenerator(randomDevice());
+	std::uniform_real_distribution<float> distribution(-1.0f, 1.0f);
+	for (int w = 0; w < NUM_WAVES; ++w)
+	{
+		waveDirections[w].x = distribution(randomGenerator);
+		waveDirections[w].y = distribution(randomGenerator);
+			
+		XMVECTOR directionVec = XMVector2Normalize(XMLoadFloat2(&waveDirections[w]));
+		XMStoreFloat2(&waveDirections[w], directionVec);
+	}
+}
+
 void App1::gui()
 {
 	// Force turn off unnecessary shader stages.
@@ -157,6 +187,12 @@ void App1::gui()
 	// Build UI
 	ImGui::Text("FPS: %.2f", timer->getFPS());
 	ImGui::Checkbox("Wireframe mode", &wireframeToggle);
+	
+	ImGui::Spacing();
+	
+	ImGui::Checkbox("Water", &shouldRenderWater);
+	ImGui::Checkbox("Mountain", &shouldRenderMountain);
+	ImGui::InputFloat("Water Plane Offest Y", &waterPlaneOffsetY);
 	
 	ImGui::Spacing();
 	
@@ -194,16 +230,7 @@ void App1::gui()
 	
 	if (ImGui::Button("Randomize Wave Directions", {300, 20}))
 	{
-		std::mt19937 randomGenerator(randomDevice());
-		std::uniform_real_distribution<float> distribution(-1.0f, 1.0f);
-		for (int w = 0; w < NUM_WAVES; ++w)
-		{
-			waveDirections[w].x = distribution(randomGenerator);
-			waveDirections[w].y = distribution(randomGenerator);
-			
-			XMVECTOR directionVec = XMVector2Normalize(XMLoadFloat2(&waveDirections[w]));
-			XMStoreFloat2(&waveDirections[w], directionVec);
-		}
+		randomizeWaveDirections();
 	}
 	
 	// Render UI

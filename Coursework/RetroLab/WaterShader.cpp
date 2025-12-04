@@ -1,5 +1,7 @@
 #include "src/WaterShader.h"
 
+#include <Light.h>
+
 WaterShader::WaterShader
 (
 	ID3D11Device* device, HWND hwnd,
@@ -65,20 +67,33 @@ void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelSh
 		paramsBufferDesc.StructureByteStride = 0;
 		renderer->CreateBuffer(&paramsBufferDesc, nullptr, &paramsBuffer);
 	}
+	
+	// Create directional light buffer
+	{
+		D3D11_BUFFER_DESC directionalLightBufferDesc;
+		directionalLightBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		directionalLightBufferDesc.ByteWidth = sizeof(DirectionalLightBufferType);
+		directionalLightBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		directionalLightBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		directionalLightBufferDesc.MiscFlags = 0;
+		directionalLightBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&directionalLightBufferDesc, nullptr, &directionalLightBuffer);
+	}
 }
 
 void WaterShader::setShaderParameters
 (
-	ID3D11DeviceContext* deviceContext, 
-	const XMMATRIX& worldMatrix, 
-	const XMMATRIX& viewMatrix, 
+	ID3D11DeviceContext* deviceContext,
+	const XMMATRIX& worldMatrix,
+	const XMMATRIX& viewMatrix,
 	const XMMATRIX& projectionMatrix,
 	const float simTime,
 	const XMINT2& tessellationFactors,
-	const std::vector<XMFLOAT2>& waveDirections, 
-	const std::vector<float>& waveAmplitudes,
-	const std::vector<float>& waveLengths, 
-	const std::vector<float>& waveSpeeds
+	const vector<XMFLOAT2>& waveDirections,
+	const vector<float>& waveAmplitudes,
+	const vector<float>& waveLengths,
+	const vector<float>& waveSpeeds, 
+	Light* light, Camera* camera
 )
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
@@ -136,5 +151,19 @@ void WaterShader::setShaderParameters
 	
 		deviceContext->Unmap(tessFactorBuffer, 0);
 		deviceContext->HSSetConstantBuffers(0, 1, &tessFactorBuffer);
+	}
+	
+	// Set directional light buffer in pixel shader.
+	{
+		deviceContext->Map(directionalLightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		DirectionalLightBufferType* bufferPtr = static_cast<DirectionalLightBufferType*>(mappedSubresource.pData);
+		bufferPtr->directionalAmbient = light->getAmbientColour();
+		bufferPtr->directionalDiffuse = light->getDiffuseColour();
+		
+		const XMFLOAT3 lightDirection = light->getDirection(); 
+		bufferPtr->directionalDirection = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+		
+		deviceContext->Unmap(directionalLightBuffer, 0);
+		deviceContext->PSSetConstantBuffers(0, 1, &directionalLightBuffer);
 	}
 }

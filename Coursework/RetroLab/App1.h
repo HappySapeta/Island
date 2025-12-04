@@ -27,6 +27,7 @@ protected:
 	void RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	bool render();
+	void randomizeWaveDirections();
 	void gui();
 	
 protected:
@@ -35,18 +36,25 @@ protected:
 	std::unique_ptr<QuadTessellationMesh> waterPlane;
 	std::unique_ptr<MountainShader> mountainShader;
 	std::unique_ptr<WaterShader> waterShader;
+	std::unique_ptr<Light> directionalLight;
 
 private:
 	
 #pragma region Imgui Variables
-	int mountainMinTess = 2;
+	
+	bool shouldRenderWater = true;
+	bool shouldRenderMountain = true;
+	
+	float waterPlaneOffsetY = 1.0f;
+	
+	int mountainMinTess = 32;
 	int mountainMaxTess = 64;
 	int waterTess = 16;
 	
 	std::vector<XMFLOAT2> waveDirections;
 	XMFLOAT2 waveLengthCoeffs = {1.0f, 0.1f};
 	XMFLOAT2 waveAmplitudeCoeffs = {0.2f, 0.8f};
-	XMFLOAT2 waveSpeedCoeffs = {1.0f, 0.1f};
+	XMFLOAT2 waveSpeedCoeffs = {1.0f, 0.13f};
 #pragma endregion
 	
 	std::vector<float> waveLengths;
