@@ -1,0 +1,143 @@
+﻿#include "MountainShader.h"
+
+MountainShader::MountainShader(
+	ID3D11Device* device, HWND hwnd, 
+	const wchar_t* vertexShader, const wchar_t* pixelShader, 
+	const wchar_t* hullShader, const wchar_t* domainShader)
+	:BaseShader(device, hwnd)
+{
+	initShader(vertexShader, pixelShader, hullShader, domainShader);
+}
+
+void MountainShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader)
+{
+	loadVertexShader(vertexShader);
+	loadPixelShader(pixelShader);
+	loadHullShader(hullShader);
+	loadDomainShader(domainShader);
+	
+	// Create matrix buffer.
+	{
+		D3D11_BUFFER_DESC matrixBufferDesc;
+		matrixBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		matrixBufferDesc.ByteWidth = sizeof(MatrixBufferType);
+		matrixBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		matrixBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		matrixBufferDesc.MiscFlags = 0;
+		matrixBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&matrixBufferDesc, nullptr, &matrixBuffer);
+	}
+	
+	// Create tessellation factor buffer.
+	{
+		D3D11_BUFFER_DESC tessFactorBufferDesc;
+		tessFactorBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		tessFactorBufferDesc.ByteWidth = sizeof(TessellationFactorBufferType);
+		tessFactorBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		tessFactorBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		tessFactorBufferDesc.MiscFlags = 0;
+		tessFactorBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
+	}
+	
+	// Camera position buffer
+	{
+		D3D11_BUFFER_DESC cameraBufferDesc;
+		cameraBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		cameraBufferDesc.ByteWidth = sizeof(CameraBufferType);
+		cameraBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		cameraBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		cameraBufferDesc.MiscFlags = 0;
+		cameraBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&cameraBufferDesc, nullptr, &cameraBuffer);
+	}
+	
+	// Create diffuse texture sampler
+	{
+		D3D11_SAMPLER_DESC samplerDesc;
+		samplerDesc.Filter = D3D11_FILTER_ANISOTROPIC;
+		samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.MipLODBias = 0.0f;
+		samplerDesc.MaxAnisotropy = 1;
+		samplerDesc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
+		samplerDesc.MinLOD = 0;
+		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+		renderer->CreateSamplerState(&samplerDesc, &diffuseSamplerState);
+	}
+	
+	// Create height map texture sampler
+	{
+		D3D11_SAMPLER_DESC samplerDesc;
+		samplerDesc.Filter = D3D11_FILTER_ANISOTROPIC;
+		samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+		samplerDesc.MipLODBias = 0.0f;
+		samplerDesc.MaxAnisotropy = 1;
+		samplerDesc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
+		samplerDesc.MinLOD = 0;
+		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+		renderer->CreateSamplerState(&samplerDesc, &heightMapSamplerState);
+	}
+}
+
+void MountainShader::setShaderParameters(
+	ID3D11DeviceContext* deviceContext, 
+	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
+	const XMINT2& tessellationFactors, ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture,
+	const XMFLOAT3 cameraWorldPosition)
+{
+	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
+	HRESULT result;
+	
+	// Set matrix buffer in domain shader.
+	{
+		const XMMATRIX transposeWorld = XMMatrixTranspose(worldMatrix);
+		const XMMATRIX transposeView = XMMatrixTranspose(viewMatrix);
+		const XMMATRIX transposeProjection = XMMatrixTranspose(projectionMatrix);
+		
+		result = deviceContext->Map(matrixBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		MatrixBufferType* matrixPtr = static_cast<MatrixBufferType*>(mappedSubresource.pData);
+		matrixPtr->world = transposeWorld;
+		matrixPtr->view = transposeView;
+		matrixPtr->projection = transposeProjection;
+	
+		deviceContext->Unmap(matrixBuffer, 0);
+		deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
+	}
+	
+	// Set tessellation factor buffer in hull shader.
+	{
+		result = deviceContext->Map(tessFactorBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		TessellationFactorBufferType* bufferPtr = static_cast<TessellationFactorBufferType*>(mappedSubresource.pData);
+		bufferPtr->tessellationFactors = tessellationFactors;
+		bufferPtr->padding = XMINT2(0,0);
+	
+		deviceContext->Unmap(tessFactorBuffer, 0);
+		deviceContext->HSSetConstantBuffers(0, 1, &tessFactorBuffer);
+	}
+	
+	// Set camera buffer in hull shader.
+	{
+		result = deviceContext->Map(cameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		CameraBufferType* bufferPtr = static_cast<CameraBufferType*>(mappedSubresource.pData);
+		bufferPtr->worldMatrix = XMMatrixTranspose(worldMatrix);
+		bufferPtr->cameraPosition = XMFLOAT4(cameraWorldPosition.x, cameraWorldPosition.y, cameraWorldPosition.z, 1.0f);
+		deviceContext->Unmap(cameraBuffer, 0);
+		deviceContext->HSSetConstantBuffers(1, 1, &cameraBuffer);
+	}
+	
+	// Set diffuse map sampler in pixel shader.
+	{
+		deviceContext->PSSetShaderResources(0, 1, &mountainTexture);
+		deviceContext->PSSetSamplers(0, 1, &diffuseSamplerState);
+	}
+	
+	// Set height map sampler in pixel shader.
+	{
+		deviceContext->DSSetShaderResources(0, 1, &heightMapTexture);
+		deviceContext->DSSetSamplers(0, 1, &heightMapSamplerState);
+	}
+}

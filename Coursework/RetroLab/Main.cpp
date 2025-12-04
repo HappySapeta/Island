@@ -1,6 +1,7 @@
 // Main.cpp
 #include "../DXFramework/System.h"
 #include "App1.h"
+#include "src/AppConfiguration.h"
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pScmdline, int iCmdshow)
 {
@@ -8,7 +9,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pScmdline,
 	System* system;
 
 	// Create the system object.
-	system = new System(app, 1200, 675, true, false);
+	system = new System(app, SCREEN_WIDTH, SCREEN_HEIGHT, true, ENABLE_FULLSCREEN);
 
 	// Initialize and run the system object.
 	system->run();

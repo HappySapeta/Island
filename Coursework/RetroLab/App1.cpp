@@ -1,24 +1,73 @@
 #include "App1.h"
+#include <format>
 
-constexpr float PLANE_RESOLUTION = 10;
-constexpr float PLANE_SCALE_FACTOR = 100 / PLANE_RESOLUTION; 
+static float ExponentialRegression(const float x, const float a = 1.0f, const float b = 1.0f)
+{
+	return a * pow(b,x);
+}
 
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
 	
-	planeMesh = std::make_unique<PlaneMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
-	shader = std::make_unique<SimpleShader>(renderer->getDevice(), hwnd, L"basic_vs.cso", L"basic_ps.cso");
+	initWaveCharacteristics(false);
 	
-	camera->setPosition(100.0f, 50.0f, 0.0f);
-	camera->setRotation(45.0f, -45.0f, 0.0f);
+	textureMgr->loadTexture(MOUNTAIN_TEXTURE_NAME, MOUNTAIN_TEXTURE_PATH);
+	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
+	
+	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), PLANE_RESOLUTION);
+	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_PLANE_RESOLUTION);
+	
+	mountainShader = std::make_unique<MountainShader>
+	(
+		renderer->getDevice(), hwnd, 
+		BASIC_VERTEX_SHADER_NAME, 
+		MOUNTAIN_PIXEL_SHADER_NAME, 
+		MOUNTAIN_HULL_SHADER_NAME, 
+		MOUNTAIN_DOMAIN_SHADER_NAME
+	);
+	
+	waterShader = std::make_unique<WaterShader>
+	(
+		renderer->getDevice(), hwnd,
+		BASIC_VERTEX_SHADER_NAME, 
+		WATER_PIXEL_SHADER_NAME, 
+		WATER_HULL_SHADER_NAME, 
+		WATER_DOMAIN_SHADER_NAME
+	);
+	
+	camera->setPosition(0.0f, 10.0f, -10.0f);
+	camera->setRotation(45.0f, 0.0f, 0.0f);
+	camera->update();
+}
+
+void App1::initWaveCharacteristics(const bool repeat)
+{
+	waveDirections.resize(NUM_WAVES);
+	waveLengths.resize(NUM_WAVES);
+	waveAmplitudes.resize(NUM_WAVES);
+	waveSpeeds.resize(NUM_WAVES);
+	
+	for (int w = 0; w < NUM_WAVES; ++w)
+	{
+		if (!repeat)
+		{
+			waveDirections[w] = {1.0f, 1.0f};
+		}
+		
+		waveLengths[w] = ExponentialRegression(static_cast<float>(w), waveLengthCoeffs.x, waveLengthCoeffs.y);
+		waveAmplitudes[w] = ExponentialRegression(static_cast<float>(w), waveAmplitudeCoeffs.x, waveAmplitudeCoeffs.y);
+		waveSpeeds[w] = ExponentialRegression(static_cast<float>(w), waveSpeedCoeffs.x, waveSpeedCoeffs.y);
+	}
 }
 
 bool App1::frame()
 {
 	bool result;
 
+	initWaveCharacteristics(true);
+	updateSimTime();
 	result = BaseApplication::frame();
 	if (!result)
 	{
@@ -35,6 +84,45 @@ bool App1::frame()
 	return true;
 }
 
+void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
+{
+	XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
+	planeWorldMatrix *= XMMatrixScaling(static_cast<float>(MOUNTAIN_PLANE_SIZE), static_cast<float>(MOUNTAIN_PLANE_SIZE), 1.0f);
+	planeWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
+		
+	mountainPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
+	mountainShader->setShaderParameters
+	(
+		renderer->getDeviceContext(), 
+		planeWorldMatrix, viewMatrix, 
+		projectionMatrix, {mountainMinTess, mountainMaxTess},
+		textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition()
+	);
+	mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
+}
+
+void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
+{
+	XMMATRIX waterWorldMatrix = renderer->getWorldMatrix();
+	waterWorldMatrix *= XMMatrixScaling(static_cast<float>(WATER_PLANE_SIZE), static_cast<float>(WATER_PLANE_SIZE), 1.0f);
+	waterWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
+	waterWorldMatrix *= XMMatrixTranslation(0.0f, 1.0f, 0.0f);
+		
+	waterPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
+	waterShader->setShaderParameters
+	(
+		renderer->getDeviceContext(), 
+		waterWorldMatrix, viewMatrix, projectionMatrix, 
+		simTime,
+		XMINT2{waterTess, waterTess},
+		waveDirections,
+		waveAmplitudes,
+		waveLengths,
+		waveSpeeds
+	);
+	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
+}
+
 bool App1::render()
 {
 	// Clear the scene. (default blue colour)
@@ -47,15 +135,8 @@ bool App1::render()
 	XMMATRIX viewMatrix = camera->getViewMatrix();
 	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
 
-	// Render plane
-	{
-		XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
-		planeWorldMatrix *= XMMatrixScaling(PLANE_SCALE_FACTOR, PLANE_SCALE_FACTOR, PLANE_SCALE_FACTOR);
-		
-		planeMesh->sendData(renderer->getDeviceContext());
-		shader->setShaderParameters(renderer->getDeviceContext(), planeWorldMatrix, viewMatrix, projectionMatrix);
-		shader->render(renderer->getDeviceContext(), planeMesh->getIndexCount());
-	}
+	RenderMountain(viewMatrix, projectionMatrix);
+	RenderWater(viewMatrix, projectionMatrix);
 	
 	// Render GUI
 	gui();
@@ -74,14 +155,65 @@ void App1::gui()
 	renderer->getDeviceContext()->DSSetShader(NULL, NULL, 0);
 
 	// Build UI
-	ImGui::SetWindowSize({200, 75});
-	ImGui::SetWindowPos({0, 0}, 0);
 	ImGui::Text("FPS: %.2f", timer->getFPS());
 	ImGui::Checkbox("Wireframe mode", &wireframeToggle);
+	
+	ImGui::Spacing();
+	
+	ImGui::SliderInt("Minimum Tessellation", &mountainMinTess, 1, 64);
+	ImGui::SliderInt("Maximum Tessellation", &mountainMaxTess, 1, 64);
+	ImGui::SliderInt("Water Tessellation", &waterTess, 1, 64);
 
+	ImGui::Spacing();
+	
+	ImGui::InputFloat("Wave Length Coefficients : a", &waveLengthCoeffs.x);
+	ImGui::InputFloat("Wave Length Coefficients : b", &waveLengthCoeffs.y);
+	
+	ImGui::InputFloat("Wave Amplitude Coefficients : a", &waveAmplitudeCoeffs.x);
+	ImGui::InputFloat("Wave Amplitude Coefficients : b", &waveAmplitudeCoeffs.y);
+	
+	ImGui::InputFloat("Wave Speed Coefficients : a", &waveSpeedCoeffs.x);
+	ImGui::InputFloat("Wave Speed Coefficients : b", &waveSpeedCoeffs.y);
+	
+	for (int w = 0; w < waveDirections.size(); ++w)
+	{
+		float buffer[2]{};
+		{
+			buffer[0] = waveDirections[w].x;
+			buffer[1] = waveDirections[w].y;
+		
+			const std::string label = std::format("Wave {} Direction (X, Z)", w + 1);
+			ImGui::InputFloat2(label.c_str(), buffer, 1, ImGuiInputTextFlags_AllowTabInput);
+		
+			waveDirections[w].x = buffer[0];
+			waveDirections[w].y = buffer[1];
+		}
+		
+		ImGui::Spacing();
+	}
+	
+	if (ImGui::Button("Randomize Wave Directions", {300, 20}))
+	{
+		std::mt19937 randomGenerator(randomDevice());
+		std::uniform_real_distribution<float> distribution(-1.0f, 1.0f);
+		for (int w = 0; w < NUM_WAVES; ++w)
+		{
+			waveDirections[w].x = distribution(randomGenerator);
+			waveDirections[w].y = distribution(randomGenerator);
+			
+			XMVECTOR directionVec = XMVector2Normalize(XMLoadFloat2(&waveDirections[w]));
+			XMStoreFloat2(&waveDirections[w], directionVec);
+		}
+	}
+	
 	// Render UI
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+}
+
+void App1::updateSimTime()
+{
+	simTime += SIM_SPEED;
 }
 
 App1::~App1()
@@ -89,4 +221,3 @@ App1::~App1()
 	// Run base application deconstructor
 	BaseApplication::~BaseApplication();
 }
-
