@@ -3,6 +3,9 @@
 #define _APP1_H
 
 // Includes
+#include <vector>
+#include <random>
+
 #include "DXF.h"
 #include "src/MountainShader.h"
 #include "src/QuadTessellationMesh.h"
@@ -19,19 +22,40 @@ public:
 
 protected:
 	
+	void updateSimTime();
+	void initWaveCharacteristics(const bool repeat);
+	void RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
+	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	bool render();
 	void gui();
 	
-private:
+protected:
 	
 	std::unique_ptr<QuadTessellationMesh> mountainPlane;
-	std::unique_ptr<PlaneMesh> waterPlane;
+	std::unique_ptr<QuadTessellationMesh> waterPlane;
 	std::unique_ptr<MountainShader> mountainShader;
 	std::unique_ptr<WaterShader> waterShader;
-	
-	int minTessellation = 2;
-	int maxTessellation = 64;
 
+private:
+	
+#pragma region Imgui Variables
+	int mountainMinTess = 2;
+	int mountainMaxTess = 64;
+	int waterTess = 16;
+	
+	std::vector<XMFLOAT2> waveDirections;
+	XMFLOAT2 waveLengthCoeffs = {1.0f, 0.1f};
+	XMFLOAT2 waveAmplitudeCoeffs = {0.2f, 0.8f};
+	XMFLOAT2 waveSpeedCoeffs = {1.0f, 0.1f};
+#pragma endregion
+	
+	std::vector<float> waveLengths;
+	std::vector<float> waveAmplitudes;
+	std::vector<float> waveSpeeds;
+	
+	float simTime = 0.0f;
+	
+	std::random_device randomDevice;
 };
 
 #endif

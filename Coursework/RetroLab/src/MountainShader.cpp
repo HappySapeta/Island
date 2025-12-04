@@ -17,25 +17,30 @@ void MountainShader::initShader(const wchar_t* vertexShader, const wchar_t* pixe
 	loadDomainShader(domainShader);
 	
 	// Create matrix buffer.
-	D3D11_BUFFER_DESC matrixBufferDesc;
-	matrixBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-	matrixBufferDesc.ByteWidth = sizeof(MatrixBufferType);
-	matrixBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-	matrixBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-	matrixBufferDesc.MiscFlags = 0;
-	matrixBufferDesc.StructureByteStride = 0;
-	renderer->CreateBuffer(&matrixBufferDesc, nullptr, &matrixBuffer);
+	{
+		D3D11_BUFFER_DESC matrixBufferDesc;
+		matrixBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		matrixBufferDesc.ByteWidth = sizeof(MatrixBufferType);
+		matrixBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		matrixBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		matrixBufferDesc.MiscFlags = 0;
+		matrixBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&matrixBufferDesc, nullptr, &matrixBuffer);
+	}
 	
 	// Create tessellation factor buffer.
-	D3D11_BUFFER_DESC tessFactorBufferDesc;
-	tessFactorBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-	tessFactorBufferDesc.ByteWidth = sizeof(TessellationFactorBufferType);
-	tessFactorBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-	tessFactorBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-	tessFactorBufferDesc.MiscFlags = 0;
-	tessFactorBufferDesc.StructureByteStride = 0;
-	renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
+	{
+		D3D11_BUFFER_DESC tessFactorBufferDesc;
+		tessFactorBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		tessFactorBufferDesc.ByteWidth = sizeof(TessellationFactorBufferType);
+		tessFactorBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		tessFactorBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		tessFactorBufferDesc.MiscFlags = 0;
+		tessFactorBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&tessFactorBufferDesc, nullptr, &tessFactorBuffer);
+	}
 	
+	// Camera position buffer
 	{
 		D3D11_BUFFER_DESC cameraBufferDesc;
 		cameraBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
@@ -114,6 +119,7 @@ void MountainShader::setShaderParameters(
 		deviceContext->HSSetConstantBuffers(0, 1, &tessFactorBuffer);
 	}
 	
+	// Set camera buffer in hull shader.
 	{
 		result = deviceContext->Map(cameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		CameraBufferType* bufferPtr = static_cast<CameraBufferType*>(mappedSubresource.pData);
@@ -123,11 +129,13 @@ void MountainShader::setShaderParameters(
 		deviceContext->HSSetConstantBuffers(1, 1, &cameraBuffer);
 	}
 	
+	// Set diffuse map sampler in pixel shader.
 	{
 		deviceContext->PSSetShaderResources(0, 1, &mountainTexture);
 		deviceContext->PSSetSamplers(0, 1, &diffuseSamplerState);
 	}
 	
+	// Set height map sampler in pixel shader.
 	{
 		deviceContext->DSSetShaderResources(0, 1, &heightMapTexture);
 		deviceContext->DSSetSamplers(0, 1, &heightMapSamplerState);

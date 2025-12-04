@@ -1,6 +1,6 @@
 // Tessellation domain shader.
 
-static const float HEIGHT_SCALE = 5.0f;
+static const float HEIGHT_SCALE = 20.0f;
 
 Texture2D heightMapTexture0 : register(t0);
 SamplerState sampler0 : register(s0);
@@ -27,13 +27,45 @@ struct InputType
 struct OutputType
 {
     float4 position : SV_Position;
-    float4 worldPosition : POSITION1;
     float2 tex : TEXCOORD0;
+    float3 normal : NORMAL;
 };
 
 float SampleHeight(float2 texcoord)
 {
     return (heightMapTexture0.SampleLevel(sampler0, texcoord, 0) * HEIGHT_SCALE).x;
+}
+
+float3 calculatePosition(float2 uvCoord, const OutputPatch<InputType, 4> patch)
+{
+    float3 v1 = lerp(patch[0].position, patch[1].position, uvCoord.y);
+    float3 v2 = lerp(patch[3].position, patch[2].position, uvCoord.y);
+    float3 v = lerp(v1, v2, uvCoord.x);
+    
+    return v;
+}
+
+float2 getTexCoords(float2 uvCoord, const OutputPatch<InputType, 4> patch)
+{
+    // Texture coordinates
+    float2 texCoord1 = lerp(patch[0].tex, patch[1].tex, uvCoord.y);
+    float2 texCoord2 = lerp(patch[3].tex, patch[2].tex, uvCoord.y);
+    float2 tex = lerp(texCoord1, texCoord2, uvCoord.x);
+    
+    return tex;
+}
+
+float4 getWorldVertexPosition(float2 uvCoord, const OutputPatch<InputType, 4> patch)
+{
+    // Texture coordinates
+    float2 tex = getTexCoords(uvCoord, patch);
+    
+    // Vertex position
+    float3 vertexPosition = calculatePosition(uvCoord, patch);
+    float currentVertexHeight = SampleHeight(tex);
+    vertexPosition.z -= currentVertexHeight;
+    
+    return mul(float4(vertexPosition, 1.0f), worldMatrix);
 }
 
 [domain("quad")]
@@ -43,34 +75,22 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     
     // Set vertex positions and tex-coords from patch data.
     {
-        // Vertex position.
-        float3 v1 = lerp(patch[0].position, patch[1].position, uvCoord.y);
-        float3 v2 = lerp(patch[3].position, patch[2].position, uvCoord.y);
-        float3 vertexPosition = lerp(v1, v2, uvCoord.x);
+        // Texture coordinates
+        output.tex = getTexCoords(uvCoord, patch);
         
-        // Texture coordinates.
-        float2 texCoord1 = lerp(patch[0].tex, patch[1].tex, uvCoord.y);
-        float2 texCoord2 = lerp(patch[3].tex, patch[2].tex, uvCoord.y);
-        float2 tex = lerp(texCoord1, texCoord2, uvCoord.x);
-        
-        float currentVertexHeight = 0.0f;
-        // Vertex manipulation using height map data.
-        {
-            float width, height;
-            float numLevels;
-            heightMapTexture0.GetDimensions(0, width, height, numLevels);
-            currentVertexHeight = SampleHeight(tex);
-            float2 uvStepX = float2(1.0f/width,  0.0f);
-            float2 uvStepY = float2(0.0f, 1.0f/height);
-        }
-        
-        vertexPosition.z -= currentVertexHeight;
-        
-        output.worldPosition = mul(float4(vertexPosition, 1.0f), worldMatrix);
-        output.position = mul(output.worldPosition, viewMatrix);
+        // Projected position.
+        float4 vertexWorldPosition = getWorldVertexPosition(uvCoord, patch); 
+        output.position = mul(vertexWorldPosition, viewMatrix);
         output.position = mul(output.position, projectionMatrix);
-    
-        output.tex = tex;
+        
+        // Normals
+        const float step = 0.1f;
+        float4 neighborX = getWorldVertexPosition(float2(uvCoord.x + step, uvCoord.y), patch);
+        float4 neighborY = getWorldVertexPosition(float2(uvCoord.x, uvCoord.y - step), patch);
+        float3 tangent = normalize((neighborX - vertexWorldPosition).xyz);
+        float3 bitangent = normalize((neighborY - vertexWorldPosition).xyz);
+        float3 normal = normalize(cross(bitangent, tangent));
+        output.normal = normal;
     }
     
     return output;
