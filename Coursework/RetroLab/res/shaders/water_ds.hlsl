@@ -20,7 +20,6 @@ cbuffer timeBuffer : register(b1)
 
 cbuffer paramsBuffer : register(b2)
 {
-    float4 origins[NUM_WAVES];
     float4 directions[NUM_WAVES];
     float4 amplitudes[NUM_WAVES];
     float4 waveLengths[NUM_WAVES];

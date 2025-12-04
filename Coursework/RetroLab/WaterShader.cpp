@@ -1,12 +1,6 @@
 #include "src/WaterShader.h"
 #include <array>
 
-static constexpr ParamsArray origins	{XMFLOAT4{ 0.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0, 0.0, 0.0, 0.0 }};
-static constexpr ParamsArray directions	{XMFLOAT4{ 1.0, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.0, 0.0, 1.0, 0.0 }, XMFLOAT4{ 1.0, 0.0, 1.0, 0.0 }, XMFLOAT4{ 1.0, 0.0, 1.0, 0.0 }};
-static constexpr ParamsArray amplitudes	{XMFLOAT4{ 0.2, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.2, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.02, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.01, 0.0, 0.0, 0.0 }};
-static constexpr ParamsArray waveLengths{XMFLOAT4{ 0.1, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.1, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.02, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.01, 0.0, 0.0, 0.0 }};
-static constexpr ParamsArray speeds		{XMFLOAT4{ 0.1, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.1, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.1, 0.0, 0.0, 0.0 }, XMFLOAT4{ 0.1,0.0, 0.0, 0.0 }};
- 
 WaterShader::WaterShader
 (
 	ID3D11Device* device, HWND hwnd,
@@ -81,7 +75,11 @@ void WaterShader::setShaderParameters
 	const XMMATRIX& viewMatrix, 
 	const XMMATRIX& projectionMatrix,
 	const float simTime,
-	const XMINT2& tessellationFactors
+	const XMINT2& tessellationFactors,
+	const std::array<float[2], NUM_WAVES>& waveDirections, 
+	const std::array<float, NUM_WAVES>& waveAmplitudes,
+	const std::array<float, NUM_WAVES>& waveLengths, 
+	const std::array<float, NUM_WAVES>& waveSpeeds
 )
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
@@ -120,11 +118,10 @@ void WaterShader::setShaderParameters
 		
 		for (int w = 0; w < NUM_WAVES; ++w)
 		{
-			bufferPtr->origins[w] = origins[w];
-			bufferPtr->directions[w] = directions[w];
-			bufferPtr->amplitudes[w] = amplitudes[w];
-			bufferPtr->waveLengths[w] = waveLengths[w];
-			bufferPtr->speeds[w] = speeds[w];
+			bufferPtr->directions[w] = XMFLOAT4(waveDirections[w][0], 0.0f, waveDirections[w][1], 0.0f);
+			bufferPtr->amplitudes[w] = XMFLOAT4(waveAmplitudes[w], 0.0f, 0.0f, 0.0f);
+			bufferPtr->waveLengths[w] = XMFLOAT4(waveLengths[w], 0.0f, 0.0f, 0.0f);
+			bufferPtr->speeds[w] = XMFLOAT4(waveSpeeds[w], 0.0f, 0.0f, 0.0f);
 		}
 	
 		deviceContext->Unmap(paramsBuffer, 0);

@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <BaseShader.h>
 
 constexpr int NUM_WAVES = 4;
@@ -25,7 +26,11 @@ public:
 		const XMMATRIX& viewMatrix, 
 		const XMMATRIX& projectionMatrix,
 		const float simTime,
-		const XMINT2& tessellationFactors
+		const XMINT2& tessellationFactors,
+		const std::array<float[2], NUM_WAVES>& waveDirections, 
+		const std::array<float, NUM_WAVES>& waveAmplitudes,
+		const std::array<float, NUM_WAVES>& waveLengths, 
+		const std::array<float, NUM_WAVES>& waveSpeeds
 	);
 
 protected:
@@ -43,7 +48,6 @@ protected:
 	
 	struct ParamsBufferType
 	{
-		XMFLOAT4 origins[NUM_WAVES];
 		XMFLOAT4 directions[NUM_WAVES];
 		XMFLOAT4 amplitudes[NUM_WAVES];
 		XMFLOAT4 waveLengths[NUM_WAVES];

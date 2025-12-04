@@ -77,6 +77,45 @@ bool App1::frame()
 	return true;
 }
 
+void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
+{
+	XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
+	planeWorldMatrix *= XMMatrixScaling(static_cast<float>(MOUNTAIN_PLANE_SIZE), static_cast<float>(MOUNTAIN_PLANE_SIZE), 1.0f);
+	planeWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
+		
+	mountainPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
+	mountainShader->setShaderParameters
+	(
+		renderer->getDeviceContext(), 
+		planeWorldMatrix, viewMatrix, 
+		projectionMatrix, {mountainMinTess, mountainMaxTess},
+		textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition()
+	);
+	mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
+}
+
+void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
+{
+	XMMATRIX waterWorldMatrix = renderer->getWorldMatrix();
+	waterWorldMatrix *= XMMatrixScaling(static_cast<float>(WATER_PLANE_SIZE), static_cast<float>(WATER_PLANE_SIZE), 1.0f);
+	waterWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
+	waterWorldMatrix *= XMMatrixTranslation(0.0f, 1.0f, 0.0f);
+		
+	waterPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
+	waterShader->setShaderParameters
+	(
+		renderer->getDeviceContext(), 
+		waterWorldMatrix, viewMatrix, projectionMatrix, 
+		simTime,
+		XMINT2{waterTess, waterTess},
+		waveDirections,
+		waveAmplitudes,
+		waveLengths,
+		waveSpeeds
+	);
+	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
+}
+
 bool App1::render()
 {
 	// Clear the scene. (default blue colour)
@@ -89,40 +128,9 @@ bool App1::render()
 	XMMATRIX viewMatrix = camera->getViewMatrix();
 	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
 
-	// Render mountain
-	{
-		XMMATRIX planeWorldMatrix = renderer->getWorldMatrix();
-		planeWorldMatrix *= XMMatrixScaling(static_cast<float>(MOUNTAIN_PLANE_SIZE), static_cast<float>(MOUNTAIN_PLANE_SIZE), 1.0f);
-		planeWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
-		
-		mountainPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
-		mountainShader->setShaderParameters
-		(
-			renderer->getDeviceContext(), 
-			planeWorldMatrix, viewMatrix, 
-			projectionMatrix, {mountainMinTess, mountainMaxTess},
-			textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME), camera->getPosition()
-		);
-		mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
-	}
+	RenderMountain(viewMatrix, projectionMatrix);
 	
-	// Render water
-	{
-		XMMATRIX waterWorldMatrix = renderer->getWorldMatrix();
-		waterWorldMatrix *= XMMatrixScaling(static_cast<float>(WATER_PLANE_SIZE), static_cast<float>(WATER_PLANE_SIZE), 1.0f);
-		waterWorldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
-		waterWorldMatrix *= XMMatrixTranslation(0.0f, 1.0f, 0.0f);
-		
-		waterPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
-		waterShader->setShaderParameters
-		(
-			renderer->getDeviceContext(), 
-			waterWorldMatrix, viewMatrix, projectionMatrix, 
-			simTime,
-			XMINT2{waterTess, waterTess}
-		);
-		waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
-	}
+	RenderWater(viewMatrix, projectionMatrix);
 	
 	// Render GUI
 	gui();
@@ -151,12 +159,26 @@ void App1::gui()
 	ImGui::SliderInt("Water Tessellation", &waterTess, 1, 64);
 
 	ImGui::Spacing();
+	
+	if (ImGui::Button("Normalize Direction Inputs", {300, 20}))
+	{
+		for (int w = 0; w < NUM_WAVES; ++w)
+		{
+			// Normalize direction input.
+			{
+				XMFLOAT2 directionMem = XMFLOAT2(waveDirections[w][0], waveDirections[w][1]);
+				XMVECTOR directionVec = XMVector2Normalize(XMLoadFloat2(&directionMem));
+		
+				XMStoreFloat2(&directionMem, directionVec);
+				waveDirections[w][0] = directionMem.x;
+				waveDirections[w][1] = directionMem.y;
+			}
+		}
+	}
+	
 	for (int w = 0; w < NUM_WAVES; ++w)
 	{
-		std::string Label = std::format("Wave {} Origin", w + 1);
-		ImGui::InputFloat2(Label.c_str(), waveOrigins[w]);
-		
-		Label = std::format("Wave {} Direction", w + 1);
+		std::string Label = std::format("Wave {} Direction (X, Z)", w + 1);
 		ImGui::InputFloat2(Label.c_str(), waveDirections[w]);
 		
 		Label = std::format("Wave {} Wavelength", w + 1);
