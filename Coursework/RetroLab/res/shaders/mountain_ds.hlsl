@@ -1,6 +1,6 @@
 // Tessellation domain shader.
 
-static const float HEIGHT_SCALE = 60.0f;
+static const float HEIGHT_SCALE = 40.0f;
 
 Texture2D heightMapTexture0 : register(t0);
 SamplerState sampler0 : register(s0);
