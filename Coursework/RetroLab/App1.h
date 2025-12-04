@@ -57,9 +57,9 @@ private:
 	int waterTess = 64;
 	
 	std::vector<XMFLOAT2> waveDirections;
-	XMFLOAT2 waveLengthCoeffs = {0.863f, 0.841f};
-	XMFLOAT2 waveAmplitudeCoeffs = {0.476f, 0.906f};
-	XMFLOAT2 waveSpeedCoeffs = {0.120f, 0.875f};
+	XMFLOAT2 waveLengthCoeffs = {0.282f, 0.873f};
+	XMFLOAT2 waveAmplitudeCoeffs = {0.558f, 0.909f};
+	XMFLOAT2 waveSpeedCoeffs = {0.146f, 0.895f};
 #pragma endregion
 	
 	std::vector<float> waveLengths;

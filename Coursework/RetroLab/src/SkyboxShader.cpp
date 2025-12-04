@@ -35,7 +35,7 @@ void SkyboxShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelS
 		samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
 		samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
 		samplerDesc.Filter = D3D11_FILTER_ANISOTROPIC;
-		samplerDesc.MaxAnisotropy = 1.0f;
+		samplerDesc.MaxAnisotropy = 1;
 		samplerDesc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
 		samplerDesc.MipLODBias = 0.0f;
 		samplerDesc.MaxLOD = 1;

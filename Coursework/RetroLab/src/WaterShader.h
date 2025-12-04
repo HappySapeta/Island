@@ -34,7 +34,8 @@ public:
 		const std::vector<float>& waveLengths, 
 		const std::vector<float>& waveSpeeds,
 		Light* light,
-		Camera* camera
+		Camera* camera,
+		ID3D11ShaderResourceView* skyboxTexture
 	);
 
 protected:
@@ -64,6 +65,12 @@ protected:
 		XMINT2 padding;
 	};
 	
+	struct CameraBufferType
+	{
+		XMFLOAT3 cameraPosition;
+		float padding;
+	};
+	
 	struct DirectionalLightBufferType
 	{
 		XMFLOAT4 directionalAmbient;
@@ -76,9 +83,9 @@ private:
 	ID3D11Buffer* timeBuffer;
 	ID3D11Buffer* matrixBuffer;
 	ID3D11Buffer* paramsBuffer;
+	ID3D11Buffer* cameraBuffer;
 	ID3D11Buffer* tessFactorBuffer;
 	ID3D11Buffer* directionalLightBuffer;
-	ID3D11SamplerState* diffuseSamplerState;
-	ID3D11SamplerState* heightMapSamplerState;
+	ID3D11SamplerState* skyboxSamplerState;
 };
 

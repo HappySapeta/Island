@@ -2,6 +2,8 @@
 
 #include <Light.h>
 
+#include "../DXFramework/camera.h"
+
 WaterShader::WaterShader
 (
 	ID3D11Device* device, HWND hwnd,
@@ -79,6 +81,33 @@ void WaterShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelSh
 		directionalLightBufferDesc.StructureByteStride = 0;
 		renderer->CreateBuffer(&directionalLightBufferDesc, nullptr, &directionalLightBuffer);
 	}
+	
+	// Create diffuse texture sampler
+	{
+		D3D11_SAMPLER_DESC samplerDesc;
+		samplerDesc.Filter = D3D11_FILTER_ANISOTROPIC;
+		samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+		samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+		samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+		samplerDesc.MipLODBias = 0;
+		samplerDesc.MaxAnisotropy = 1;
+		samplerDesc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
+		samplerDesc.MinLOD = 0;
+		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+		renderer->CreateSamplerState(&samplerDesc, &skyboxSamplerState);
+	}
+	
+	// Create camera buffer.
+	{
+		D3D11_BUFFER_DESC cameraBufferDesc;
+		cameraBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		cameraBufferDesc.ByteWidth = sizeof(CameraBufferType);
+		cameraBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		cameraBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		cameraBufferDesc.MiscFlags = 0;
+		cameraBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&cameraBufferDesc, nullptr, &cameraBuffer);
+	}
 }
 
 void WaterShader::setShaderParameters
@@ -93,7 +122,8 @@ void WaterShader::setShaderParameters
 	const vector<float>& waveAmplitudes,
 	const vector<float>& waveLengths,
 	const vector<float>& waveSpeeds, 
-	Light* light, Camera* camera
+	Light* light, Camera* camera,
+	ID3D11ShaderResourceView* skyboxTexture
 )
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
@@ -165,5 +195,22 @@ void WaterShader::setShaderParameters
 		
 		deviceContext->Unmap(directionalLightBuffer, 0);
 		deviceContext->PSSetConstantBuffers(0, 1, &directionalLightBuffer);
+	}
+	
+	// Set camera buffer in pixel shader.
+	{
+		deviceContext->Map(cameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		CameraBufferType* bufferPtr = static_cast<CameraBufferType*>(mappedSubresource.pData);
+		bufferPtr->cameraPosition = camera->getPosition();
+		bufferPtr->padding = 0.0f;
+		
+		deviceContext->Unmap(cameraBuffer, 0);
+		deviceContext->PSSetConstantBuffers(1, 1, &cameraBuffer);
+	}
+	
+	// Set skybox texture and sampler in pixel shader.
+	{
+		deviceContext->PSSetShaderResources(0, 1, &skyboxTexture);
+		deviceContext->PSSetSamplers(0, 1, &skyboxSamplerState);
 	}
 }

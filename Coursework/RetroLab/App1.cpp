@@ -175,7 +175,8 @@ void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMat
 		simTime,
 		XMINT2{waterTess, waterTess},
 		waveDirections, waveAmplitudes, waveLengths, waveSpeeds,
-		directionalLight.get(), camera
+		directionalLight.get(), camera,
+		textureMgr->getTexture(SKYBOX_TEXTURE_NAME)
 	);
 	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 }
