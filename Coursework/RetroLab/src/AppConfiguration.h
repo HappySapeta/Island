@@ -26,4 +26,4 @@ constexpr int WATER_RESOLUITON = 20;
 constexpr float SIM_SPEED = 0.01f;
 
 // Update constant in the shaders.
-constexpr int NUM_WAVES = 16;
+constexpr int NUM_WAVES = 64;
