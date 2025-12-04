@@ -6,6 +6,11 @@ static float ExponentialRegression(const float x, const float a = 1.0f, const fl
 	return a * pow(b,x);
 }
 
+static float LinearRegression(const float x, const float a = 1.0f, const float b = 1.0f)
+{
+	return a * x + b;
+}
+
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
 	// Call super/parent init function (required!)
@@ -202,14 +207,14 @@ void App1::gui()
 
 	ImGui::Spacing();
 	
-	ImGui::InputFloat("Wave Length Coefficients : a", &waveLengthCoeffs.x);
-	ImGui::InputFloat("Wave Length Coefficients : b", &waveLengthCoeffs.y);
+	ImGui::SliderFloat("Wave Length Coefficients : a", &waveLengthCoeffs.x, 0.0f, 1.0f);
+	ImGui::SliderFloat("Wave Length Coefficients : b", &waveLengthCoeffs.y, 0.0f, 1.0f);
 	
-	ImGui::InputFloat("Wave Amplitude Coefficients : a", &waveAmplitudeCoeffs.x);
-	ImGui::InputFloat("Wave Amplitude Coefficients : b", &waveAmplitudeCoeffs.y);
+	ImGui::SliderFloat("Wave Amplitude Coefficients : a", &waveAmplitudeCoeffs.x, 0.0f, 1.0f);
+	ImGui::SliderFloat("Wave Amplitude Coefficients : b", &waveAmplitudeCoeffs.y, 0.0f, 1.0f);
 	
-	ImGui::InputFloat("Wave Speed Coefficients : a", &waveSpeedCoeffs.x);
-	ImGui::InputFloat("Wave Speed Coefficients : b", &waveSpeedCoeffs.y);
+	ImGui::SliderFloat("Wave Speed Coefficients : a", &waveSpeedCoeffs.x, 0.0f, 1.0f);
+	ImGui::SliderFloat("Wave Speed Coefficients : b", &waveSpeedCoeffs.y, 0.0f, 1.0f);
 	
 	for (int w = 0; w < waveDirections.size(); ++w)
 	{

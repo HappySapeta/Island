@@ -19,7 +19,7 @@ static const wchar_t* WATER_HULL_SHADER_NAME = L"water_hs.cso";
 static const wchar_t* WATER_DOMAIN_SHADER_NAME = L"water_ds.cso";
 static const wchar_t* WATER_PIXEL_SHADER_NAME = L"water_ps.cso";
 
-constexpr int MOUNTAIN_PLANE_SIZE = 60;
+constexpr int MOUNTAIN_PLANE_SIZE = 80;
 constexpr int MOUNTAIN_RESOLUTION = 10;
 constexpr int WATER_PLANE_SIZE = 160;
 constexpr int WATER_RESOLUITON = 20;

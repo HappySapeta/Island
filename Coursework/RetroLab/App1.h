@@ -45,16 +45,16 @@ private:
 	bool shouldRenderWater = true;
 	bool shouldRenderMountain = true;
 	
-	float waterPlaneOffsetY = 1.0f;
+	float waterPlaneOffsetY = 2.0f;
 	
-	int mountainMinTess = 32;
+	int mountainMinTess = 8;
 	int mountainMaxTess = 64;
-	int waterTess = 16;
+	int waterTess = 64;
 	
 	std::vector<XMFLOAT2> waveDirections;
-	XMFLOAT2 waveLengthCoeffs = {1.0f, 0.1f};
-	XMFLOAT2 waveAmplitudeCoeffs = {0.2f, 0.8f};
-	XMFLOAT2 waveSpeedCoeffs = {1.0f, 0.13f};
+	XMFLOAT2 waveLengthCoeffs = {1.0f, 0.65f};
+	XMFLOAT2 waveAmplitudeCoeffs = {0.272f, 0.868f};
+	XMFLOAT2 waveSpeedCoeffs = {0.291, 0.719f};
 #pragma endregion
 	
 	std::vector<float> waveLengths;
