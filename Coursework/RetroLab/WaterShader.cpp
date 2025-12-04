@@ -1,5 +1,4 @@
 #include "src/WaterShader.h"
-#include <array>
 
 WaterShader::WaterShader
 (
@@ -76,10 +75,10 @@ void WaterShader::setShaderParameters
 	const XMMATRIX& projectionMatrix,
 	const float simTime,
 	const XMINT2& tessellationFactors,
-	const std::array<float[2], NUM_WAVES>& waveDirections, 
-	const std::array<float, NUM_WAVES>& waveAmplitudes,
-	const std::array<float, NUM_WAVES>& waveLengths, 
-	const std::array<float, NUM_WAVES>& waveSpeeds
+	const std::vector<XMFLOAT2>& waveDirections, 
+	const std::vector<float>& waveAmplitudes,
+	const std::vector<float>& waveLengths, 
+	const std::vector<float>& waveSpeeds
 )
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
@@ -118,7 +117,7 @@ void WaterShader::setShaderParameters
 		
 		for (int w = 0; w < NUM_WAVES; ++w)
 		{
-			bufferPtr->directions[w] = XMFLOAT4(waveDirections[w][0], 0.0f, waveDirections[w][1], 0.0f);
+			bufferPtr->directions[w] = XMFLOAT4(waveDirections[w].x, 0.0f, waveDirections[w].y, 0.0f);
 			bufferPtr->amplitudes[w] = XMFLOAT4(waveAmplitudes[w], 0.0f, 0.0f, 0.0f);
 			bufferPtr->waveLengths[w] = XMFLOAT4(waveLengths[w], 0.0f, 0.0f, 0.0f);
 			bufferPtr->speeds[w] = XMFLOAT4(waveSpeeds[w], 0.0f, 0.0f, 0.0f);

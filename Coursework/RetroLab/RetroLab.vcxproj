@@ -248,7 +248,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App1.h" />
-    <ClInclude Include="res\src\AppConfiguration.h" />
     <ClInclude Include="src\QuadTessellationMesh.h" />
     <ClInclude Include="src\MountainShader.h" />
     <ClInclude Include="src\WaterShader.h" />

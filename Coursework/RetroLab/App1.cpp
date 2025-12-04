@@ -1,31 +1,17 @@
 #include "App1.h"
-
 #include <format>
 
-const wchar_t* MOUNTAIN_TEXTURE_NAME = L"mountain";
-const wchar_t* MOUNTAIN_TEXTURE_PATH = L"res/mountain.png";
-
-const wchar_t* MOUNTAIN_HEIGHT_MAP_NAME = L"heightMap";
-const wchar_t* MOUNTAIN_HEIGHT_MAP_PATH = L"res/heightMap.png";
-
-const wchar_t* BASIC_VERTEX_SHADER_NAME = L"basic_vs.cso";
-const wchar_t* MOUNTAIN_HULL_SHADER_NAME = L"mountain_hs.cso";
-const wchar_t* MOUNTAIN_DOMAIN_SHADER_NAME = L"mountain_ds.cso";
-const wchar_t* MOUNTAIN_PIXEL_SHADER_NAME = L"mountain_ps.cso";
-const wchar_t* WATER_HULL_SHADER_NAME = L"water_hs.cso";
-const wchar_t* WATER_DOMAIN_SHADER_NAME = L"water_ds.cso";
-const wchar_t* WATER_PIXEL_SHADER_NAME = L"water_ps.cso";
-
-constexpr int MOUNTAIN_PLANE_SIZE = 40;
-constexpr int WATER_PLANE_SIZE = 160;
-constexpr int PLANE_RESOLUTION = 5;
-constexpr int WATER_PLANE_RESOLUTION = 20;
-constexpr float SIM_SPEED = 0.01f;
+static float ExponentialRegression(const float x, const float a = 1.0f, const float b = 1.0f)
+{
+	return a * pow(b,x);
+}
 
 void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeight, Input *in, bool VSYNC, bool FULL_SCREEN)
 {
 	// Call super/parent init function (required!)
 	BaseApplication::init(hinstance, hwnd, screenWidth, screenHeight, in, VSYNC, FULL_SCREEN);
+	
+	initWaveCharacteristics(false);
 	
 	textureMgr->loadTexture(MOUNTAIN_TEXTURE_NAME, MOUNTAIN_TEXTURE_PATH);
 	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
@@ -56,11 +42,32 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	camera->update();
 }
 
+void App1::initWaveCharacteristics(const bool repeat)
+{
+	waveDirections.resize(NUM_WAVES);
+	waveLengths.resize(NUM_WAVES);
+	waveAmplitudes.resize(NUM_WAVES);
+	waveSpeeds.resize(NUM_WAVES);
+	
+	for (int w = 0; w < NUM_WAVES; ++w)
+	{
+		if (!repeat)
+		{
+			waveDirections[w] = {1.0f, 1.0f};
+		}
+		
+		waveLengths[w] = ExponentialRegression(static_cast<float>(w), waveLengthCoeffs.x, waveLengthCoeffs.y);
+		waveAmplitudes[w] = ExponentialRegression(static_cast<float>(w), waveAmplitudeCoeffs.x, waveAmplitudeCoeffs.y);
+		waveSpeeds[w] = ExponentialRegression(static_cast<float>(w), waveSpeedCoeffs.x, waveSpeedCoeffs.y);
+	}
+}
+
 bool App1::frame()
 {
 	bool result;
 
-	simTime += SIM_SPEED;
+	initWaveCharacteristics(true);
+	updateSimTime();
 	result = BaseApplication::frame();
 	if (!result)
 	{
@@ -129,7 +136,6 @@ bool App1::render()
 	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
 
 	RenderMountain(viewMatrix, projectionMatrix);
-	
 	RenderWater(viewMatrix, projectionMatrix);
 	
 	// Render GUI
@@ -160,37 +166,44 @@ void App1::gui()
 
 	ImGui::Spacing();
 	
-	if (ImGui::Button("Normalize Direction Inputs", {300, 20}))
-	{
-		for (int w = 0; w < NUM_WAVES; ++w)
-		{
-			// Normalize direction input.
-			{
-				XMFLOAT2 directionMem = XMFLOAT2(waveDirections[w][0], waveDirections[w][1]);
-				XMVECTOR directionVec = XMVector2Normalize(XMLoadFloat2(&directionMem));
-		
-				XMStoreFloat2(&directionMem, directionVec);
-				waveDirections[w][0] = directionMem.x;
-				waveDirections[w][1] = directionMem.y;
-			}
-		}
-	}
+	ImGui::InputFloat("Wave Length Coefficients : a", &waveLengthCoeffs.x);
+	ImGui::InputFloat("Wave Length Coefficients : b", &waveLengthCoeffs.y);
 	
-	for (int w = 0; w < NUM_WAVES; ++w)
+	ImGui::InputFloat("Wave Amplitude Coefficients : a", &waveAmplitudeCoeffs.x);
+	ImGui::InputFloat("Wave Amplitude Coefficients : b", &waveAmplitudeCoeffs.y);
+	
+	ImGui::InputFloat("Wave Speed Coefficients : a", &waveSpeedCoeffs.x);
+	ImGui::InputFloat("Wave Speed Coefficients : b", &waveSpeedCoeffs.y);
+	
+	for (int w = 0; w < waveDirections.size(); ++w)
 	{
-		std::string Label = std::format("Wave {} Direction (X, Z)", w + 1);
-		ImGui::InputFloat2(Label.c_str(), waveDirections[w]);
+		float buffer[2]{};
+		{
+			buffer[0] = waveDirections[w].x;
+			buffer[1] = waveDirections[w].y;
 		
-		Label = std::format("Wave {} Wavelength", w + 1);
-		ImGui::InputFloat(Label.c_str(), &waveLengths[w]);
+			const std::string label = std::format("Wave {} Direction (X, Z)", w + 1);
+			ImGui::InputFloat2(label.c_str(), buffer, 1, ImGuiInputTextFlags_AllowTabInput);
 		
-		Label = std::format("Wave {} Amplitude", w + 1);
-		ImGui::InputFloat(Label.c_str(), &waveAmplitudes[w]);
-		
-		Label = std::format("Wave {} Speed", w + 1);
-		ImGui::InputFloat(Label.c_str(), &waveSpeeds[w]);
+			waveDirections[w].x = buffer[0];
+			waveDirections[w].y = buffer[1];
+		}
 		
 		ImGui::Spacing();
+	}
+	
+	if (ImGui::Button("Randomize Wave Directions", {300, 20}))
+	{
+		std::mt19937 randomGenerator(randomDevice());
+		std::uniform_real_distribution<float> distribution(-1.0f, 1.0f);
+		for (int w = 0; w < NUM_WAVES; ++w)
+		{
+			waveDirections[w].x = distribution(randomGenerator);
+			waveDirections[w].y = distribution(randomGenerator);
+			
+			XMVECTOR directionVec = XMVector2Normalize(XMLoadFloat2(&waveDirections[w]));
+			XMStoreFloat2(&waveDirections[w], directionVec);
+		}
 	}
 	
 	// Render UI
@@ -198,9 +211,13 @@ void App1::gui()
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 }
 
+void App1::updateSimTime()
+{
+	simTime += SIM_SPEED;
+}
+
 App1::~App1()
 {
 	// Run base application deconstructor
 	BaseApplication::~BaseApplication();
 }
-

@@ -1,6 +1,6 @@
 // Tessellation domain shader.
 
-static const int NUM_WAVES = 4;
+static const int NUM_WAVES = 16;
 
 Texture2D heightMapTexture0 : register(t0);
 SamplerState sampler0 : register(s0);
@@ -50,7 +50,7 @@ float waveHeight(const float3 pos, const int w)
     const float2 displacement = pos.xy;
     const float position = dot(normalize(directions[w].xz), displacement);
     
-    const float frequency = 2.0 / waveLengths[w].x;
+    const float frequency = 2.0 / max(waveLengths[w].x, 0.000001f);
     const float phaseConstant = speeds[w].x * frequency;
     const float amplitude = amplitudes[w].x;
     const float height = amplitude * sin((frequency * position) + (phaseConstant * time));

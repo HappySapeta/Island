@@ -1,8 +1,8 @@
 #pragma once
 #include <array>
 #include <BaseShader.h>
-
-constexpr int NUM_WAVES = 4;
+#include <vector>
+#include "AppConfiguration.h"
 
 typedef std::array<XMFLOAT4, NUM_WAVES> ParamsArray;
 
@@ -27,10 +27,10 @@ public:
 		const XMMATRIX& projectionMatrix,
 		const float simTime,
 		const XMINT2& tessellationFactors,
-		const std::array<float[2], NUM_WAVES>& waveDirections, 
-		const std::array<float, NUM_WAVES>& waveAmplitudes,
-		const std::array<float, NUM_WAVES>& waveLengths, 
-		const std::array<float, NUM_WAVES>& waveSpeeds
+		const std::vector<XMFLOAT2>& waveDirections, 
+		const std::vector<float>& waveAmplitudes,
+		const std::vector<float>& waveLengths, 
+		const std::vector<float>& waveSpeeds
 	);
 
 protected:

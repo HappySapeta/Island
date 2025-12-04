@@ -3,7 +3,8 @@
 #define _APP1_H
 
 // Includes
-#include <array>
+#include <vector>
+#include <random>
 
 #include "DXF.h"
 #include "src/MountainShader.h"
@@ -21,6 +22,8 @@ public:
 
 protected:
 	
+	void updateSimTime();
+	void initWaveCharacteristics(const bool repeat);
 	void RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	bool render();
@@ -35,22 +38,24 @@ protected:
 
 private:
 	
+#pragma region Imgui Variables
 	int mountainMinTess = 2;
 	int mountainMaxTess = 64;
 	int waterTess = 16;
 	
-	std::array<float[2], NUM_WAVES> waveDirections 
-	{
-		{
-			{1, 0}, {1, 1}, {1, -1}, {1, 1}
-		}
-	};
+	std::vector<XMFLOAT2> waveDirections;
+	XMFLOAT2 waveLengthCoeffs = {1.0f, 0.1f};
+	XMFLOAT2 waveAmplitudeCoeffs = {0.2f, 0.8f};
+	XMFLOAT2 waveSpeedCoeffs = {1.0f, 0.1f};
+#pragma endregion
 	
-	std::array<float, NUM_WAVES> waveLengths = {1.0f, 0.01f, 0.01f, 0.001f};
-	std::array<float, NUM_WAVES> waveAmplitudes = {0.5, 0.1f, 0.1f, 0.05f};
-	std::array<float, NUM_WAVES> waveSpeeds = {0.1f, 0.01f, 0.01f, 0.001f};
+	std::vector<float> waveLengths;
+	std::vector<float> waveAmplitudes;
+	std::vector<float> waveSpeeds;
 	
 	float simTime = 0.0f;
+	
+	std::random_device randomDevice;
 };
 
 #endif
