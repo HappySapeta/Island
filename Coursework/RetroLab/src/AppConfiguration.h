@@ -19,6 +19,11 @@ static const wchar_t* WATER_HULL_SHADER_NAME = L"water_hs.cso";
 static const wchar_t* WATER_DOMAIN_SHADER_NAME = L"water_ds.cso";
 static const wchar_t* WATER_PIXEL_SHADER_NAME = L"water_ps.cso";
 
+static const wchar_t* SKYBOX_TEXTURE_NAME = L"skybox";
+static const wchar_t* SKYBOX_TEXTURE_PATH = L"res/skybox.dds";
+static const wchar_t* SKYBOX_VERTEX_SHADER_NAME = L"skybox_vs.cso";
+static const wchar_t* SKYBOX_PIXEL_SHADER_NAME = L"skybox_ps.cso";
+
 constexpr int MOUNTAIN_PLANE_SIZE = 80;
 constexpr int MOUNTAIN_RESOLUTION = 10;
 constexpr int WATER_PLANE_SIZE = 160;

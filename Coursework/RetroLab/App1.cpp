@@ -1,4 +1,6 @@
 #include "App1.h"
+
+#include <complex>
 #include <format>
 
 static float ExponentialRegression(const float x, const float a = 1.0f, const float b = 1.0f)
@@ -21,9 +23,11 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	
 	textureMgr->loadTexture(MOUNTAIN_TEXTURE_NAME, MOUNTAIN_TEXTURE_PATH);
 	textureMgr->loadTexture(MOUNTAIN_HEIGHT_MAP_NAME, MOUNTAIN_HEIGHT_MAP_PATH);
+	textureMgr->loadTexture(SKYBOX_TEXTURE_NAME, SKYBOX_TEXTURE_PATH);
 	
 	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), MOUNTAIN_RESOLUTION);
 	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_RESOLUITON);
+	skyboxCube = std::make_unique<CubeMesh>(renderer->getDevice(), renderer->getDeviceContext());
 	
 	mountainShader = std::make_unique<MountainShader>
 	(
@@ -41,6 +45,13 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 		WATER_PIXEL_SHADER_NAME, 
 		WATER_HULL_SHADER_NAME, 
 		WATER_DOMAIN_SHADER_NAME
+	);
+	
+	skyboxShader = std::make_unique<SkyboxShader>
+	(
+		renderer->getDevice(), hwnd,
+		SKYBOX_VERTEX_SHADER_NAME,
+		SKYBOX_PIXEL_SHADER_NAME
 	);
 	
 	directionalLight = std::make_unique<Light>();
@@ -95,6 +106,31 @@ bool App1::frame()
 	return true;
 }
 
+bool App1::render()
+{
+	// Clear the scene. (default blue colour)
+	renderer->beginScene(0.39f, 0.58f, 0.92f, 1.0f);
+
+	// Generate the view matrix based on the camera's position.
+	camera->update();
+
+	// Get the world, view, projection, and ortho matrices from the camera and Direct3D objects.
+	XMMATRIX viewMatrix = camera->getViewMatrix();
+	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
+
+	RenderMountain(viewMatrix, projectionMatrix);
+	RenderWater(viewMatrix, projectionMatrix);
+	RenderSkybox(viewMatrix, projectionMatrix);
+	
+	// Render GUI
+	gui();
+
+	// Present the rendered scene to the screen.
+	renderer->endScene();
+
+	return true;
+}
+
 void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
 {
 	if (!shouldRenderMountain)
@@ -144,28 +180,22 @@ void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMat
 	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 }
 
-bool App1::render()
+void App1::RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix)
 {
-	// Clear the scene. (default blue colour)
-	renderer->beginScene(0.39f, 0.58f, 0.92f, 1.0f);
-
-	// Generate the view matrix based on the camera's position.
-	camera->update();
-
-	// Get the world, view, projection, and ortho matrices from the camera and Direct3D objects.
-	XMMATRIX viewMatrix = camera->getViewMatrix();
-	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
-
-	RenderMountain(viewMatrix, projectionMatrix);
-	RenderWater(viewMatrix, projectionMatrix);
+	if (!shouldRenderSkybox)
+	{
+		return;
+	}
 	
-	// Render GUI
-	gui();
-
-	// Present the rendered scene to the screen.
-	renderer->endScene();
-
-	return true;
+	XMMATRIX skyboxWorldMatrix = renderer->getWorldMatrix();
+	skyboxWorldMatrix *= XMMatrixScaling(-1000.0f, -1000.0f, -1000.0f);
+	skyboxWorldMatrix *= XMMatrixRotationZ(XM_PI);
+	XMFLOAT3 cameraPosition = camera->getPosition();
+	skyboxWorldMatrix *= XMMatrixTranslation(cameraPosition.x, cameraPosition.y, cameraPosition.z);
+	
+	skyboxCube->sendData(renderer->getDeviceContext());
+	skyboxShader->setShaderParameters(renderer->getDeviceContext(), skyboxWorldMatrix, viewMatrix, projectionMatrix, textureMgr->getTexture(SKYBOX_TEXTURE_NAME));
+	skyboxShader->render(renderer->getDeviceContext(), skyboxCube->getIndexCount());
 }
 
 void App1::randomizeWaveDirections()
@@ -197,6 +227,7 @@ void App1::gui()
 	
 	ImGui::Checkbox("Water", &shouldRenderWater);
 	ImGui::Checkbox("Mountain", &shouldRenderMountain);
+	ImGui::Checkbox("Skybox", &shouldRenderSkybox);
 	ImGui::InputFloat("Water Plane Offest Y", &waterPlaneOffsetY);
 	
 	ImGui::Spacing();
