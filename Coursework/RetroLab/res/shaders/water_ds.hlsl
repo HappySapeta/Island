@@ -1,6 +1,6 @@
 // Tessellation domain shader.
 
-static const int NUM_WAVES = 16;
+static const int NUM_WAVES = 64;
 
 Texture2D heightMapTexture0 : register(t0);
 SamplerState sampler0 : register(s0);

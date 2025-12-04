@@ -244,12 +244,14 @@
       <LinkCompiled>true</LinkCompiled>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="src\SkyboxShader.cpp" />
     <ClCompile Include="WaterShader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App1.h" />
     <ClInclude Include="src\QuadTessellationMesh.h" />
     <ClInclude Include="src\MountainShader.h" />
+    <ClInclude Include="src\SkyboxShader.h" />
     <ClInclude Include="src\WaterShader.h" />
   </ItemGroup>
   <ItemGroup>
@@ -269,6 +271,12 @@
     </FxCompile>
     <FxCompile Include="res\shaders\mountain_hs.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Hull</ShaderType>
+    </FxCompile>
+    <FxCompile Include="res\shaders\skybox_ps.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="res\shaders\skybox_vs.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="res\shaders\water_ds.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Domain</ShaderType>

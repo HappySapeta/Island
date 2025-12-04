@@ -4,6 +4,8 @@
 #include <vector>
 #include "AppConfiguration.h"
 
+class Camera;
+class Light;
 typedef std::array<XMFLOAT4, NUM_WAVES> ParamsArray;
 
 class WaterShader : public BaseShader
@@ -30,7 +32,9 @@ public:
 		const std::vector<XMFLOAT2>& waveDirections, 
 		const std::vector<float>& waveAmplitudes,
 		const std::vector<float>& waveLengths, 
-		const std::vector<float>& waveSpeeds
+		const std::vector<float>& waveSpeeds,
+		Light* light,
+		Camera* camera
 	);
 
 protected:
@@ -59,6 +63,13 @@ protected:
 		XMINT2 tessellationFactors;
 		XMINT2 padding;
 	};
+	
+	struct DirectionalLightBufferType
+	{
+		XMFLOAT4 directionalAmbient;
+		XMFLOAT4 directionalDiffuse;
+		XMFLOAT4 directionalDirection;
+	};
 
 private:
 
@@ -66,6 +77,7 @@ private:
 	ID3D11Buffer* matrixBuffer;
 	ID3D11Buffer* paramsBuffer;
 	ID3D11Buffer* tessFactorBuffer;
+	ID3D11Buffer* directionalLightBuffer;
 	ID3D11SamplerState* diffuseSamplerState;
 	ID3D11SamplerState* heightMapSamplerState;
 };

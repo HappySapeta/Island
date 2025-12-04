@@ -1,5 +1,9 @@
 ﻿#include "MountainShader.h"
 
+#include <Light.h>
+
+#include "../../DXFramework/camera.h"
+
 MountainShader::MountainShader(
 	ID3D11Device* device, HWND hwnd, 
 	const wchar_t* vertexShader, const wchar_t* pixelShader, 
@@ -81,13 +85,26 @@ void MountainShader::initShader(const wchar_t* vertexShader, const wchar_t* pixe
 		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
 		renderer->CreateSamplerState(&samplerDesc, &heightMapSamplerState);
 	}
+	
+	// Create directional light buffer
+	{
+		D3D11_BUFFER_DESC directionalLightBufferDesc;
+		directionalLightBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		directionalLightBufferDesc.ByteWidth = sizeof(DirectionalLightBufferType);
+		directionalLightBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		directionalLightBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+		directionalLightBufferDesc.MiscFlags = 0;
+		directionalLightBufferDesc.StructureByteStride = 0;
+		renderer->CreateBuffer(&directionalLightBufferDesc, nullptr, &directionalLightBuffer);
+	}
 }
 
 void MountainShader::setShaderParameters(
-	ID3D11DeviceContext* deviceContext, 
+	ID3D11DeviceContext* deviceContext,
 	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
-	const XMINT2& tessellationFactors, ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture,
-	const XMFLOAT3 cameraWorldPosition)
+	const XMINT2& tessellationFactors, 
+	ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture, 
+	Light* light, Camera* camera)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
 	HRESULT result;
@@ -124,9 +141,24 @@ void MountainShader::setShaderParameters(
 		result = deviceContext->Map(cameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		CameraBufferType* bufferPtr = static_cast<CameraBufferType*>(mappedSubresource.pData);
 		bufferPtr->worldMatrix = XMMatrixTranspose(worldMatrix);
-		bufferPtr->cameraPosition = XMFLOAT4(cameraWorldPosition.x, cameraWorldPosition.y, cameraWorldPosition.z, 1.0f);
+		const XMFLOAT3 cameraPosition = camera->getPosition();
+		bufferPtr->cameraPosition = XMFLOAT4(cameraPosition.x, cameraPosition.y, cameraPosition.z, 1.0f);
 		deviceContext->Unmap(cameraBuffer, 0);
 		deviceContext->HSSetConstantBuffers(1, 1, &cameraBuffer);
+	}
+	
+	// Set directional light buffer in pixel shader.
+	{
+		result = deviceContext->Map(directionalLightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		DirectionalLightBufferType* bufferPtr = static_cast<DirectionalLightBufferType*>(mappedSubresource.pData);
+		bufferPtr->directionalAmbient = light->getAmbientColour();
+		bufferPtr->directionalDiffuse = light->getDiffuseColour();
+		
+		const XMFLOAT3 lightDirection = light->getDirection(); 
+		bufferPtr->directionalDirection = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+		
+		deviceContext->Unmap(directionalLightBuffer, 0);
+		deviceContext->PSSetConstantBuffers(0, 1, &directionalLightBuffer);
 	}
 	
 	// Set diffuse map sampler in pixel shader.

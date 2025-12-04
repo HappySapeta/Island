@@ -1,6 +1,6 @@
 // Tessellation hull shader
 
-static const float CAMERA_DISTANCE_SCALE = 50.0f;
+static const float CAMERA_DISTANCE_SCALE = 100.0f;
 
 cbuffer TessellationFactorBuffer : register(b0)
 {
@@ -59,7 +59,7 @@ ConstantOutputType patchConstantFunction(InputPatch<InputType, 4> inputPatch, ui
 }
 
 [domain("quad")]
-[partitioning("fractional_even")]
+[partitioning("integer")]
 [outputtopology("triangle_ccw")]
 [outputcontrolpoints(4)]
 [patchconstantfunc("patchConstantFunction")]
