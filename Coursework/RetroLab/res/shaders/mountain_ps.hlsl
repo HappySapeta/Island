@@ -1,5 +1,7 @@
 // Basic pixel shader
 
+static const float GAMMA_CORRECTION = 1.6;
+
 Texture2D mountainTexture0 : register(t0);
 SamplerState sampler0 : register(s0);
 
@@ -34,5 +36,7 @@ float4 main(InputType input) : SV_TARGET
     }
     
     float4 textureColor = mountainTexture0.Sample(sampler0, input.tex);
-    return litColor * textureColor;
+    
+    float4 gammaAdjustedColor = pow(litColor * textureColor, GAMMA_CORRECTION);
+    return gammaAdjustedColor;
 }

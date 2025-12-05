@@ -62,7 +62,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	
 	directionalLight2 = std::make_unique<Light>();
 	directionalLight2->setAmbientColour(0.0f, 0.0f, 0.0f, 1.0f);
-	directionalLight2->setDiffuseColour(0.5f, 0.5f, 0.5f, 1.0f);
+	directionalLight2->setDiffuseColour(0.75f, 0.75f, 0.75f, 1.0f);
 	directionalLight2->setPosition(50, 100.0f, -50.0f);
 	directionalLight2->setDirection(-1.0f, -1.0f, 1.0f);
 	
