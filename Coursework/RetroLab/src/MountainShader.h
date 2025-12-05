@@ -21,7 +21,7 @@ public:
 		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix,
 		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors,
 		ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture, 
-		Light* light,
+		Light* light1, Light* light2,
 		Camera* camera
 	);
 	
@@ -46,9 +46,9 @@ protected:
 	
 	struct DirectionalLightBufferType
 	{
-		XMFLOAT4 directionalAmbient;
-		XMFLOAT4 directionalDiffuse;
-		XMFLOAT4 directionalDirection;
+		XMFLOAT4 directionalAmbient[2];
+		XMFLOAT4 directionalDiffuse[2];
+		XMFLOAT4 directionalDirection[2];
 	};
 	
 private:

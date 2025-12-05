@@ -54,10 +54,17 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 		SKYBOX_PIXEL_SHADER_NAME
 	);
 	
-	directionalLight = std::make_unique<Light>();
-	directionalLight->setAmbientColour(0.1f, 0.1f, 0.1f, 1.0f);
-	directionalLight->setDiffuseColour(1.0f, 1.0f, 1.0f, 1.0f);
-	directionalLight->setDirection(-1.0f, -0.5f, 1.0f);
+	directionalLight1 = std::make_unique<Light>();
+	directionalLight1->setAmbientColour(0.0f, 0.0f, 0.0f, 1.0f);
+	directionalLight1->setDiffuseColour(0.5f, 0.5f, 0.5f, 1.0f);
+	directionalLight1->setPosition(-50, 100.0f, -50.0f);
+	directionalLight1->setDirection(1.0f, -1.0f, 1.0f);
+	
+	directionalLight2 = std::make_unique<Light>();
+	directionalLight2->setAmbientColour(0.0f, 0.0f, 0.0f, 1.0f);
+	directionalLight2->setDiffuseColour(0.5f, 0.5f, 0.5f, 1.0f);
+	directionalLight2->setPosition(50, 100.0f, -50.0f);
+	directionalLight2->setDirection(-1.0f, -1.0f, 1.0f);
 	
 	camera->setPosition(0.0f, 5.0f, -50.0f);
 	camera->setRotation(0.0f, 0.0f, 0.0f);
@@ -150,7 +157,7 @@ void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projection
 		planeWorldMatrix, viewMatrix, 
 		projectionMatrix, {mountainMinTess, mountainMaxTess},
 		textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME),
-		directionalLight.get(), camera
+		directionalLight1.get(), directionalLight2.get(), camera
 	);
 	mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 }
@@ -175,7 +182,7 @@ void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMat
 		simTime,
 		XMINT2{waterTess, waterTess},
 		waveDirections, waveAmplitudes, waveLengths, waveSpeeds,
-		directionalLight.get(), camera,
+		directionalLight1.get(), directionalLight2.get(), camera,
 		textureMgr->getTexture(SKYBOX_TEXTURE_NAME)
 	);
 	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());

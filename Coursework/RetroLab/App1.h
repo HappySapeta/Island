@@ -40,7 +40,8 @@ protected:
 	std::unique_ptr<CubeMesh> skyboxCube;
 	std::unique_ptr<WaterShader> waterShader;
 	std::unique_ptr<SkyboxShader> skyboxShader;
-	std::unique_ptr<Light> directionalLight;
+	std::unique_ptr<Light> directionalLight1;
+	std::unique_ptr<Light> directionalLight2;
 
 private:
 	

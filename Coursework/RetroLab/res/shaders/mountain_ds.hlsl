@@ -84,7 +84,7 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
         output.position = mul(output.position, projectionMatrix);
         
         // Normals
-        const float step = 0.1f;
+        const float step = 0.01f;
         float4 neighborX = getWorldVertexPosition(float2(uvCoord.x + step, uvCoord.y), patch);
         float4 neighborY = getWorldVertexPosition(float2(uvCoord.x, uvCoord.y - step), patch);
         float3 tangent = normalize((neighborX - vertexWorldPosition).xyz);

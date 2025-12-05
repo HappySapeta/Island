@@ -5,16 +5,16 @@ SamplerState sampler0 : register(s0);
 
 cbuffer DirectionalLightBuffer : register(b0)
 {
-    float4 directionalAmbient;
-    float4 directionalDiffuse;
-    float4 directionalDirection;
+    float4 directionalAmbient[2];
+    float4 directionalDiffuse[2];
+    float4 directionalDirection[2];
 };
 
-float4 calculateDirectionalLighting(const float3 normal)
+float4 calculateDirectionalLighting(const float3 normal, const int lightIndex)
 {
-    float3 lightDirection = directionalDirection.xyz;
+    float3 lightDirection = directionalDirection[lightIndex].xyz;
     float intensity = dot(normal, normalize(-lightDirection));
-    float4 color = directionalDiffuse * intensity + directionalAmbient;
+    float4 color = directionalDiffuse[lightIndex] * intensity + directionalAmbient[lightIndex];
     return saturate(color);
 }
 
@@ -27,7 +27,12 @@ struct InputType
 
 float4 main(InputType input) : SV_TARGET
 {
+    float4 litColor;
+    for (int l = 0; l < 2; ++l)
+    {
+        litColor += calculateDirectionalLighting(input.normal, l);
+    }
+    
     float4 textureColor = mountainTexture0.Sample(sampler0, input.tex);
-    float4 lightColor = calculateDirectionalLighting(input.normal);
-    return lightColor * textureColor;
+    return litColor * textureColor;
 }
