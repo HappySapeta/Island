@@ -32,7 +32,7 @@ float3 getDirectionalColor(const float3 normal, const int lightIndex)
 {
     float3 lightDirection = lightDirections[lightIndex].xyz;
     float intensity = dot(normal, normalize(-lightDirection));
-    return saturate(diffuseColors[lightIndex].xyz * intensity);
+    return diffuseColors[lightIndex].xyz * intensity + ambientColors[lightIndex].xyz;
 }
 
 float3 getReflectedColor(const float3 normal, const float3 position)

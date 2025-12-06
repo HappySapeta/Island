@@ -24,6 +24,7 @@ public:
 
 protected:
 	
+	void updateLights();
 	void updateSimTime();
 	void initWaveCharacteristics(const bool repeat);
 	void RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
@@ -56,18 +57,27 @@ private:
 	bool shouldRenderMountain = true;
 	bool shouldRenderSkybox = true;
 	
-	float waterPlaneOffsetY = 2.5f;
-	
 	int mountainMinTess = 8;
 	int mountainMaxTess = 64;
 	int waterTess = 64;
 	
-	std::vector<XMFLOAT2> waveDirections;
 	XMFLOAT2 waveLengthCoeffs = {0.282f, 0.873f};
 	XMFLOAT2 waveAmplitudeCoeffs = {0.558f, 0.909f};
 	XMFLOAT2 waveSpeedCoeffs = {0.146f, 0.895f};
+	
+	float light1Direction[3] = {1, -1, 1};
+	float light1Ambient[3] = {0, 0, 0};
+	float light1Diffuse[3] = {1, 1, 1};
+	
+	float light2Direction[3] = {-1, -1, 1};
+	float light2Ambient[3] = {0, 0, 0};
+	float light2Diffuse[3] = {1, 1, 1};
+	
 #pragma endregion
 	
+	float waterPlaneOffsetY = 2.5f;
+	
+	std::vector<XMFLOAT2> waveDirections;
 	std::vector<float> waveLengths;
 	std::vector<float> waveAmplitudes;
 	std::vector<float> waveSpeeds;

@@ -66,15 +66,8 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	);
 	
 	directionalLight1 = std::make_unique<Light>();
-	directionalLight1->setAmbientColour(0, 0, 0, 1);
-	directionalLight1->setDiffuseColour(0.5f, 0.5f, 0.5f, 1.0f);
-	directionalLight1->setDirection(1.0f, -1.0f, 1.0f);
-	directionalLight1->generateProjectionMatrix(0.1f, 500.0f);
-	
 	directionalLight2 = std::make_unique<Light>();
-	directionalLight2->setAmbientColour(0, 0, 0, 1);
-	directionalLight2->setDiffuseColour(0.5f, 0.5f, 0.5f, 1.0f);
-	directionalLight2->setDirection(-1.0f, -1.0f, 1.0f);
+	updateLights();
 	
 	D3D11_RASTERIZER_DESC rasterizerStateDesc = {};
 	rasterizerStateDesc.CullMode = D3D11_CULL_FRONT;
@@ -114,6 +107,7 @@ bool App1::frame()
 	bool result;
 
 	initWaveCharacteristics(true);
+	updateLights();
 	updateSimTime();
 	result = BaseApplication::frame();
 	if (!result)
@@ -284,7 +278,6 @@ void App1::gui()
 	ImGui::Checkbox("Water", &shouldRenderWater);
 	ImGui::Checkbox("Mountain", &shouldRenderMountain);
 	ImGui::Checkbox("Skybox", &shouldRenderSkybox);
-	ImGui::InputFloat("Water Plane Offest Y", &waterPlaneOffsetY);
 	
 	ImGui::Spacing();
 	
@@ -296,38 +289,42 @@ void App1::gui()
 	
 	ImGui::SliderFloat("Wave Length Coefficients : a", &waveLengthCoeffs.x, 0.0f, 1.0f);
 	ImGui::SliderFloat("Wave Length Coefficients : b", &waveLengthCoeffs.y, 0.0f, 1.0f);
-	
 	ImGui::SliderFloat("Wave Amplitude Coefficients : a", &waveAmplitudeCoeffs.x, 0.0f, 1.0f);
 	ImGui::SliderFloat("Wave Amplitude Coefficients : b", &waveAmplitudeCoeffs.y, 0.0f, 1.0f);
-	
 	ImGui::SliderFloat("Wave Speed Coefficients : a", &waveSpeedCoeffs.x, 0.0f, 1.0f);
 	ImGui::SliderFloat("Wave Speed Coefficients : b", &waveSpeedCoeffs.y, 0.0f, 1.0f);
-	
-	for (int w = 0; w < waveDirections.size(); ++w)
-	{
-		float buffer[2]{};
-		{
-			buffer[0] = waveDirections[w].x;
-			buffer[1] = waveDirections[w].y;
-		
-			const std::string label = std::format("Wave {} Direction (X, Z)", w + 1);
-			ImGui::InputFloat2(label.c_str(), buffer, 1, ImGuiInputTextFlags_AllowTabInput);
-		
-			waveDirections[w].x = buffer[0];
-			waveDirections[w].y = buffer[1];
-		}
-		
-		ImGui::Spacing();
-	}
 	
 	if (ImGui::Button("Randomize Wave Directions", {300, 20}))
 	{
 		randomizeWaveDirections();
 	}
 	
+	ImGui::Spacing();
+	
+	ImGui::InputFloat3("Light 1 Direction", light1Direction, 1);
+	ImGui::SliderFloat3("Light 1 Diffuse", light1Diffuse, 0, 1, "%.1f");
+	ImGui::SliderFloat3("Light 1 Ambient", light1Ambient, 0, 1, "%.1f");
+	
+	ImGui::InputFloat3("Light 2 Direction", light2Direction, 1);
+	ImGui::SliderFloat3("Light 2 Diffuse", light2Diffuse, 0, 1, "%.1f");
+	ImGui::SliderFloat3("Light 2 Ambient", light2Ambient, 0, 1, "%.1f");
+	
 	// Render UI
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+}
+
+void App1::updateLights()
+{
+	directionalLight1->setAmbientColour( light1Ambient[0], light1Ambient[1], light1Ambient[2], 1 );
+	directionalLight1->setDiffuseColour( light1Diffuse[0], light1Diffuse[1], light1Diffuse[2], 1 );
+	directionalLight1->setDirection( light1Direction[0], light1Direction[1], light1Direction[2]);
+	
+	directionalLight2->setAmbientColour( light2Ambient[0], light2Ambient[1], light2Ambient[2], 1 );
+	directionalLight2->setDiffuseColour( light2Diffuse[0], light2Diffuse[1], light2Diffuse[2], 1 );
+	directionalLight2->setDirection( light2Direction[0], light2Direction[1], light2Direction[2]);
+	
+	directionalLight1->generateProjectionMatrix(0.1f, 500.0f);
 }
 
 void App1::updateSimTime()
