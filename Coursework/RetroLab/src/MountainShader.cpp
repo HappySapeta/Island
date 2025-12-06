@@ -4,21 +4,31 @@
 
 #include "../../DXFramework/camera.h"
 
-MountainShader::MountainShader(
+MountainShader::MountainShader
+(
 	ID3D11Device* device, HWND hwnd, 
-	const wchar_t* vertexShader, const wchar_t* pixelShader, 
-	const wchar_t* hullShader, const wchar_t* domainShader)
+	const wchar_t* vertexShader, 
+	const wchar_t* hullShader, 
+	const wchar_t* domainShader, 
+	const wchar_t* pixelShader
+)
 	:BaseShader(device, hwnd)
 {
-	initShader(vertexShader, pixelShader, hullShader, domainShader);
+	initShader(vertexShader, hullShader, domainShader, pixelShader);
 }
 
-void MountainShader::initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader)
+void MountainShader::initShader
+(
+	const wchar_t* vertexShader, 
+	const wchar_t* hullShader, 
+	const wchar_t* domainShader,
+	const wchar_t* pixelShader 
+)
 {
 	loadVertexShader(vertexShader);
-	loadPixelShader(pixelShader);
 	loadHullShader(hullShader);
 	loadDomainShader(domainShader);
+	loadPixelShader(pixelShader);
 	
 	// Create matrix buffer.
 	{
@@ -97,6 +107,20 @@ void MountainShader::initShader(const wchar_t* vertexShader, const wchar_t* pixe
 		directionalLightBufferDesc.StructureByteStride = 0;
 		renderer->CreateBuffer(&directionalLightBufferDesc, nullptr, &directionalLightBuffer);
 	}
+	
+	// Sampler for shadow map sampling.
+	{
+		D3D11_SAMPLER_DESC samplerDesc;
+		samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+		samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_BORDER;
+		samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_BORDER;
+		samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;
+		samplerDesc.BorderColor[0] = 1.0f;
+		samplerDesc.BorderColor[1] = 1.0f;
+		samplerDesc.BorderColor[2] = 1.0f;
+		samplerDesc.BorderColor[3] = 1.0f;
+		renderer->CreateSamplerState(&samplerDesc, &shadowMapSamplerState);
+	}
 }
 
 void MountainShader::setShaderParameters(
@@ -104,7 +128,7 @@ void MountainShader::setShaderParameters(
 	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
 	const XMINT2& tessellationFactors, 
 	ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture, 
-	Light* light1, Light* light2, Camera* camera)
+	Light* light1, Light* light2, Camera* camera, ID3D11ShaderResourceView* shadowMap)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
 	HRESULT result;
@@ -123,6 +147,12 @@ void MountainShader::setShaderParameters(
 	
 		deviceContext->Unmap(matrixBuffer, 0);
 		deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
+	}
+	
+	// Set height map sampler in domain shader.
+	{
+		deviceContext->DSSetShaderResources(0, 1, &heightMapTexture);
+		deviceContext->DSSetSamplers(0, 1, &heightMapSamplerState);
 	}
 	
 	// Set tessellation factor buffer in hull shader.
@@ -173,11 +203,8 @@ void MountainShader::setShaderParameters(
 	{
 		deviceContext->PSSetShaderResources(0, 1, &mountainTexture);
 		deviceContext->PSSetSamplers(0, 1, &diffuseSamplerState);
-	}
-	
-	// Set height map sampler in pixel shader.
-	{
-		deviceContext->DSSetShaderResources(0, 1, &heightMapTexture);
-		deviceContext->DSSetSamplers(0, 1, &heightMapSamplerState);
+		
+		deviceContext->PSSetShaderResources(1, 1, &shadowMap);
+		deviceContext->PSSetSamplers(1, 1, &shadowMapSamplerState);
 	}
 }

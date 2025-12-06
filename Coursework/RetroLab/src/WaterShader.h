@@ -17,8 +17,10 @@ public:
 	WaterShader
 	(
 		ID3D11Device* device, HWND hwnd, 
-		const wchar_t* vertexShader, const wchar_t* pixelShader,
-		const wchar_t* hullShader, const wchar_t* domainShader
+		const wchar_t* vertexShader, 
+		const wchar_t* hullShader, 
+		const wchar_t* domainShader,
+		const wchar_t* pixelShader
 	);
 	
 	void setShaderParameters
@@ -34,15 +36,31 @@ public:
 		const std::vector<float>& waveLengths, 
 		const std::vector<float>& waveSpeeds,
 		Light* light1, Light* light2, Camera* camera,
-		ID3D11ShaderResourceView* skyboxTexture
+		ID3D11ShaderResourceView* skyboxTexture,
+		ID3D11ShaderResourceView* shadowMap
 	);
 
 protected:
 
-	virtual void initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader);
+	virtual void initShader
+	(
+		const wchar_t* vertexShader, 
+		const wchar_t* hullShader,
+		const wchar_t* domainShader,
+		const wchar_t* pixelShader 
+	);
 	void initShader(const wchar_t*, const wchar_t*) override {};
 
 protected:
+	
+	struct CustomMatrixBufferType
+	{
+		XMMATRIX worldMatrix;
+		XMMATRIX viewMatrix;
+		XMMATRIX projectionMatrix;
+		XMMATRIX lightViewMatrix;
+		XMMATRIX lightProjectionMatrix;
+	};
 	
 	struct TimeBufferType
 	{
@@ -86,5 +104,6 @@ private:
 	ID3D11Buffer* tessFactorBuffer;
 	ID3D11Buffer* directionalLightBuffer;
 	ID3D11SamplerState* skyboxSamplerState;
+	ID3D11SamplerState* shadowMapSamplerState;
 };
 

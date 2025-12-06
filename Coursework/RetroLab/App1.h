@@ -7,6 +7,7 @@
 #include <random>
 
 #include "DXF.h"
+#include "src/MountainDepthShader.h"
 #include "src/MountainShader.h"
 #include "src/QuadTessellationMesh.h"
 #include "src/SkyboxShader.h"
@@ -29,6 +30,7 @@ protected:
 	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
 	bool render();
+	void RenderDepth();
 	void randomizeWaveDirections();
 	void gui();
 	
@@ -42,6 +44,9 @@ protected:
 	std::unique_ptr<SkyboxShader> skyboxShader;
 	std::unique_ptr<Light> directionalLight1;
 	std::unique_ptr<Light> directionalLight2;
+	
+	std::unique_ptr<ShadowMap> shadowMap;
+	std::unique_ptr<MountainDepthShader> depthShader;
 
 private:
 	
@@ -70,6 +75,8 @@ private:
 	float simTime = 0.0f;
 	
 	std::random_device randomDevice;
+	ID3D11RasterizerState* skyboxRasterizerState = nullptr;
+	ID3D11RasterizerState* defaultRasterizerState = nullptr;
 };
 
 #endif

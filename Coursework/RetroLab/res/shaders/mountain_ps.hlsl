@@ -5,6 +5,9 @@ static const float GAMMA_CORRECTION = 1.6;
 Texture2D mountainTexture0 : register(t0);
 SamplerState sampler0 : register(s0);
 
+Texture2D shadowMapTexture0 : register(t1);
+SamplerState shadowMapSampler0 : register(s1);
+
 cbuffer DirectionalLightBuffer : register(b0)
 {
     float4 directionalAmbient[2];
