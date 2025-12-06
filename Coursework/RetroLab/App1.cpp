@@ -77,8 +77,8 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 
 	renderer->getDevice()->CreateRasterizerState(&rasterizerStateDesc, &skyboxRasterizerState);
 	
-	camera->setPosition(0.0f, 5.0f, -50.0f);
-	camera->setRotation(0.0f, 0.0f, 0.0f);
+	camera->setPosition(-40.0f, 20.0f, -40.0f);
+	camera->setRotation(22.5f, 60.0f, 0.0f);
 	camera->update();
 }
 
@@ -156,6 +156,7 @@ void App1::RenderShadowMap(Light* light)
 {
 	shadowMap->BindDsvAndSetNullRenderTarget(renderer->getDeviceContext());
 	
+	light->generateViewMatrix();
 	XMMATRIX viewMatrix = light->getViewMatrix();
 	XMMATRIX projectionMatrix = light->getProjectionMatrix();
 	XMMATRIX worldMatrix = renderer->getWorldMatrix();
@@ -324,7 +325,8 @@ void App1::updateLights()
 	directionalLight2->setDiffuseColour( light2Diffuse[0], light2Diffuse[1], light2Diffuse[2], 1 );
 	directionalLight2->setDirection( light2Direction[0], light2Direction[1], light2Direction[2]);
 	
-	directionalLight1->generateProjectionMatrix(0.1f, 500.0f);
+	directionalLight1->setPosition(-40.0f, 20.0f, -40.0f);
+	directionalLight1->generateProjectionMatrix(1.0f, 100.0f);
 }
 
 void App1::updateSimTime()

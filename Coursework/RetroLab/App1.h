@@ -61,8 +61,8 @@ private:
 	int mountainMaxTess = 64;
 	int waterTess = 64;
 	
-	XMFLOAT2 waveLengthCoeffs = {0.282f, 0.873f};
-	XMFLOAT2 waveAmplitudeCoeffs = {0.558f, 0.909f};
+	XMFLOAT2 waveLengthCoeffs = {0.153f, 0.872f};
+	XMFLOAT2 waveAmplitudeCoeffs = {0.545f, 0.861f};
 	XMFLOAT2 waveSpeedCoeffs = {0.146f, 0.895f};
 	
 	float light1Direction[3] = {1, -1, 1};
