@@ -30,7 +30,7 @@ protected:
 	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
 	bool render();
-	void RenderDepth();
+	void RenderShadowMap(Light* light);
 	void randomizeWaveDirections();
 	void gui();
 	

@@ -66,18 +66,15 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	);
 	
 	directionalLight1 = std::make_unique<Light>();
-	directionalLight1->setAmbientColour(0.5f, 0.5f, 0.5f, 1.0f);
+	directionalLight1->setAmbientColour(0, 0, 0, 1);
 	directionalLight1->setDiffuseColour(0.5f, 0.5f, 0.5f, 1.0f);
-	directionalLight1->setPosition(-50, 100.0f, -50.0f);
 	directionalLight1->setDirection(1.0f, -1.0f, 1.0f);
-	directionalLight1->generateOrthoMatrix(200, 200, 1.0f, 200.0f);
+	directionalLight1->generateProjectionMatrix(0.1f, 500.0f);
 	
 	directionalLight2 = std::make_unique<Light>();
 	directionalLight2->setAmbientColour(0, 0, 0, 1);
-	directionalLight2->setDiffuseColour(0, 0, 0, 1);
-	directionalLight2->setPosition(50, 100.0f, -50.0f);
+	directionalLight2->setDiffuseColour(0.5f, 0.5f, 0.5f, 1.0f);
 	directionalLight2->setDirection(-1.0f, -1.0f, 1.0f);
-	directionalLight2->generateOrthoMatrix(200, 200, 1.0f, 200.0f);
 	
 	D3D11_RASTERIZER_DESC rasterizerStateDesc = {};
 	rasterizerStateDesc.CullMode = D3D11_CULL_FRONT;
@@ -136,7 +133,7 @@ bool App1::frame()
 
 bool App1::render()
 {
-	RenderDepth();
+	RenderShadowMap(directionalLight1.get());
 	
 	// Clear the scene. (default blue colour)
 	renderer->beginScene(0.39f, 0.58f, 0.92f, 1.0f);
@@ -161,13 +158,12 @@ bool App1::render()
 	return true;
 }
 
-void App1::RenderDepth()
+void App1::RenderShadowMap(Light* light)
 {
 	shadowMap->BindDsvAndSetNullRenderTarget(renderer->getDeviceContext());
 	
-	directionalLight1->generateViewMatrix();
-	XMMATRIX viewMatrix = directionalLight1->getViewMatrix();
-	XMMATRIX projectionMatrix = directionalLight1->getOrthoMatrix();
+	XMMATRIX viewMatrix = light->getViewMatrix();
+	XMMATRIX projectionMatrix = light->getProjectionMatrix();
 	XMMATRIX worldMatrix = renderer->getWorldMatrix();
 	worldMatrix *= XMMatrixScaling(static_cast<float>(MOUNTAIN_PLANE_SIZE), static_cast<float>(MOUNTAIN_PLANE_SIZE), 1.0f);
 	worldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);

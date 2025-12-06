@@ -56,9 +56,9 @@ protected:
 	
 	struct DirectionalLightBufferType
 	{
-		XMFLOAT4 directionalAmbient[2];
-		XMFLOAT4 directionalDiffuse[2];
-		XMFLOAT4 directionalDirection[2];
+		XMFLOAT4 ambientColors[2];
+		XMFLOAT4 diffuseColors[2];
+		XMFLOAT4 lightDirections[2];
 	};
 	
 private:
