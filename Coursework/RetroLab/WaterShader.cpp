@@ -213,15 +213,21 @@ void WaterShader::setShaderParameters
 		deviceContext->Map(directionalLightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		DirectionalLightBufferType* bufferPtr = static_cast<DirectionalLightBufferType*>(mappedSubresource.pData);
 		
-		XMFLOAT3 lightDirection = light1->getDirection();
-		bufferPtr->ambientColors[0] = light1->getAmbientColour();
-		bufferPtr->diffuseColors[0] = light1->getDiffuseColour();
-		bufferPtr->lightDirections[0] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+		if (light1)
+		{
+			XMFLOAT3 lightDirection = light1->getDirection();
+			bufferPtr->ambientColors[0] = light1->getAmbientColour();
+			bufferPtr->diffuseColors[0] = light1->getDiffuseColour();
+			bufferPtr->lightDirections[0] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+		}
 		
-		lightDirection = light2->getDirection();
-		bufferPtr->ambientColors[1] = light2->getAmbientColour();
-		bufferPtr->diffuseColors[1] = light2->getDiffuseColour();
-		bufferPtr->lightDirections[1] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+		if (light2)
+		{
+			XMFLOAT3 lightDirection = light2->getDirection();
+			bufferPtr->ambientColors[1] = light2->getAmbientColour();
+			bufferPtr->diffuseColors[1] = light2->getDiffuseColour();
+			bufferPtr->lightDirections[1] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+		}
 		
 		deviceContext->Unmap(directionalLightBuffer, 0);
 		deviceContext->PSSetConstantBuffers(0, 1, &directionalLightBuffer);

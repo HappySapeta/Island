@@ -31,8 +31,8 @@ struct InputType
 
 float4 main(InputType input) : SV_TARGET
 {
-    float3 directionalColor;
-    for (int lightIndex = 0; lightIndex < 2; ++lightIndex)
+    float3 directionalColor = float3(0, 0, 0);
+    for (int lightIndex = 0; lightIndex < 1; ++lightIndex)
     {
         directionalColor += getDirectionalColor(input.normal, lightIndex);
     }

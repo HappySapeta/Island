@@ -45,7 +45,7 @@ float3 getReflectedColor(const float3 normal, const float3 position)
 float4 main(InputType input) : SV_TARGET
 {
     float4 finalColor = float4(0, 0, 0, 0);
-    for (int lightIndex = 0; lightIndex < 2; ++lightIndex)
+    for (int lightIndex = 0; lightIndex < 1; ++lightIndex)
     {
         float3 directionalColor = getDirectionalColor(input.normal, lightIndex);
         float3 reflectedColor = getReflectedColor(input.normal, input.worldPosition.xyz);

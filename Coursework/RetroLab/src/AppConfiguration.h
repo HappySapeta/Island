@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-constexpr int SCREEN_WIDTH = 1920;
-constexpr int SCREEN_HEIGHT = 1080;
-constexpr bool ENABLE_FULLSCREEN = false;
+constexpr int SCREEN_WIDTH = 2560;
+constexpr int SCREEN_HEIGHT = 1600;
+constexpr bool ENABLE_FULLSCREEN = true;
 
 static const wchar_t* MOUNTAIN_TEXTURE_NAME = L"mountain";
 static const wchar_t* MOUNTAIN_TEXTURE_PATH = L"res/mountain.png";

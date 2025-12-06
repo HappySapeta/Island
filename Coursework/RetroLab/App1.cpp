@@ -65,8 +65,9 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 		SKYBOX_PIXEL_SHADER_NAME
 	);
 	
-	directionalLight1 = std::make_unique<Light>();
-	directionalLight2 = std::make_unique<Light>();
+	directionalLight = std::make_unique<Light>();
+	//directionalLight->generateOrthoMatrix(200.0f, 200.0f, 0.1f, 200.0f);
+	directionalLight->generateProjectionMatrix(0.1f, 200.0f);
 	updateLights();
 	
 	D3D11_RASTERIZER_DESC rasterizerStateDesc = {};
@@ -127,7 +128,7 @@ bool App1::frame()
 
 bool App1::render()
 {
-	RenderShadowMap(directionalLight1.get());
+	RenderShadowMap();
 	
 	// Clear the scene. (default blue colour)
 	renderer->beginScene(0.39f, 0.58f, 0.92f, 1.0f);
@@ -152,13 +153,13 @@ bool App1::render()
 	return true;
 }
 
-void App1::RenderShadowMap(Light* light)
+void App1::RenderShadowMap()
 {
 	shadowMap->BindDsvAndSetNullRenderTarget(renderer->getDeviceContext());
 	
-	light->generateViewMatrix();
-	XMMATRIX viewMatrix = light->getViewMatrix();
-	XMMATRIX projectionMatrix = light->getProjectionMatrix();
+	directionalLight->generateViewMatrix();
+	XMMATRIX viewMatrix = directionalLight->getViewMatrix();
+	XMMATRIX projectionMatrix = directionalLight->getProjectionMatrix();
 	XMMATRIX worldMatrix = renderer->getWorldMatrix();
 	worldMatrix *= XMMatrixScaling(static_cast<float>(MOUNTAIN_PLANE_SIZE), static_cast<float>(MOUNTAIN_PLANE_SIZE), 1.0f);
 	worldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
@@ -196,7 +197,7 @@ void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projection
 		planeWorldMatrix, viewMatrix, 
 		projectionMatrix, {mountainMinTess, mountainMaxTess},
 		textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME),
-		directionalLight1.get(), directionalLight2.get(), camera, shadowMap->getDepthMapSRV()
+		directionalLight.get(), nullptr, camera, shadowMap->getDepthMapSRV()
 	);
 	mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 }
@@ -221,7 +222,7 @@ void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMat
 		simTime,
 		XMINT2{waterTess, waterTess},
 		waveDirections, waveAmplitudes, waveLengths, waveSpeeds,
-		directionalLight1.get(), directionalLight2.get(), camera,
+		directionalLight.get(), nullptr, camera,
 		textureMgr->getTexture(SKYBOX_TEXTURE_NAME), shadowMap->getDepthMapSRV()
 	);
 	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
@@ -302,13 +303,10 @@ void App1::gui()
 	
 	ImGui::Spacing();
 	
-	ImGui::InputFloat3("Light 1 Direction", light1Direction, 1);
-	ImGui::SliderFloat3("Light 1 Diffuse", light1Diffuse, 0, 1, "%.1f");
-	ImGui::SliderFloat3("Light 1 Ambient", light1Ambient, 0, 1, "%.1f");
-	
-	ImGui::InputFloat3("Light 2 Direction", light2Direction, 1);
-	ImGui::SliderFloat3("Light 2 Diffuse", light2Diffuse, 0, 1, "%.1f");
-	ImGui::SliderFloat3("Light 2 Ambient", light2Ambient, 0, 1, "%.1f");
+	ImGui::SliderFloat3("Light Position", directionalLightPosition, -100, 100, "%.0f");
+	ImGui::SliderFloat3("Light Direction", directionalLightDirection, -1, 1, "%.1f");
+	ImGui::SliderFloat3("Light Diffuse", directionalLightDiffuse, 0, 1, "%.1f");
+	ImGui::SliderFloat3("Light Ambient", directionalLightAmbient, 0, 1, "%.1f");
 	
 	// Render UI
 	ImGui::Render();
@@ -317,16 +315,10 @@ void App1::gui()
 
 void App1::updateLights()
 {
-	directionalLight1->setAmbientColour( light1Ambient[0], light1Ambient[1], light1Ambient[2], 1 );
-	directionalLight1->setDiffuseColour( light1Diffuse[0], light1Diffuse[1], light1Diffuse[2], 1 );
-	directionalLight1->setDirection( light1Direction[0], light1Direction[1], light1Direction[2]);
-	
-	directionalLight2->setAmbientColour( light2Ambient[0], light2Ambient[1], light2Ambient[2], 1 );
-	directionalLight2->setDiffuseColour( light2Diffuse[0], light2Diffuse[1], light2Diffuse[2], 1 );
-	directionalLight2->setDirection( light2Direction[0], light2Direction[1], light2Direction[2]);
-	
-	directionalLight1->setPosition(-40.0f, 20.0f, -40.0f);
-	directionalLight1->generateProjectionMatrix(1.0f, 100.0f);
+	directionalLight->setAmbientColour( directionalLightAmbient[0], directionalLightAmbient[1], directionalLightAmbient[2], 1 );
+	directionalLight->setDiffuseColour( directionalLightDiffuse[0], directionalLightDiffuse[1], directionalLightDiffuse[2], 1 );
+	directionalLight->setDirection( directionalLightDirection[0], directionalLightDirection[1], directionalLightDirection[2]);
+	directionalLight->setPosition(directionalLightPosition[0], directionalLightPosition[1], directionalLightPosition[2]);
 }
 
 void App1::updateSimTime()

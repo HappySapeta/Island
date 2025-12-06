@@ -31,7 +31,7 @@ protected:
 	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
 	bool render();
-	void RenderShadowMap(Light* light);
+	void RenderShadowMap();
 	void randomizeWaveDirections();
 	void gui();
 	
@@ -43,8 +43,7 @@ protected:
 	std::unique_ptr<CubeMesh> skyboxCube;
 	std::unique_ptr<WaterShader> waterShader;
 	std::unique_ptr<SkyboxShader> skyboxShader;
-	std::unique_ptr<Light> directionalLight1;
-	std::unique_ptr<Light> directionalLight2;
+	std::unique_ptr<Light> directionalLight;
 	
 	std::unique_ptr<ShadowMap> shadowMap;
 	std::unique_ptr<MountainDepthShader> depthShader;
@@ -65,13 +64,10 @@ private:
 	XMFLOAT2 waveAmplitudeCoeffs = {0.545f, 0.861f};
 	XMFLOAT2 waveSpeedCoeffs = {0.146f, 0.895f};
 	
-	float light1Direction[3] = {1, -1, 1};
-	float light1Ambient[3] = {0, 0, 0};
-	float light1Diffuse[3] = {1, 1, 1};
-	
-	float light2Direction[3] = {-1, -1, 1};
-	float light2Ambient[3] = {0, 0, 0};
-	float light2Diffuse[3] = {1, 1, 1};
+	float directionalLightPosition[3] =  {0, 50, 0};
+	float directionalLightDirection[3] = {0, -1, 0};
+	float directionalLightAmbient[3] =	 {0,  0, 0};
+	float directionalLightDiffuse[3] = 	 {1,  1, 1};
 	
 #pragma endregion
 	

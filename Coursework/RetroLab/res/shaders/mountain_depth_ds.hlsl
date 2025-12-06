@@ -75,6 +75,7 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     float4 vertexWorldPosition = getWorldVertexPosition(uvCoord, patch); 
     output.position = mul(vertexWorldPosition, viewMatrix);
     output.position = mul(output.position, projectionMatrix);
+    output.position.z /= output.position.w;
     
     return output;
 }
