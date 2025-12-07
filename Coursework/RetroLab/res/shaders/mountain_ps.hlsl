@@ -8,18 +8,17 @@ SamplerState sampler0 : register(s0);
 Texture2D shadowMapTexture0 : register(t1);
 SamplerState shadowMapSampler0 : register(s1);
 
-cbuffer LightBuffer : register(b0)
+cbuffer DirectionalLightBuffer : register(b0)
 {
-    float4 ambientColors[2];
-    float4 diffuseColors[2];
-    float4 lightDirections[2];
+    float4 ambientColor;
+    float4 diffuseColor;
+    float4 lightDirection;
 }
 
-float3 getDirectionalColor(const float3 normal, const int lightIndex)
+float3 getDirectionalColor(const float3 normal)
 {
-    float3 lightDirection = lightDirections[lightIndex].xyz;
-    float intensity = dot(normal, normalize(-lightDirection));
-    return diffuseColors[lightIndex].xyz * intensity + ambientColors[lightIndex].xyz;
+    float intensity = dot(normal, normalize(-lightDirection.xyz));
+    return diffuseColor.xyz * intensity + ambientColor.xyz;
 }
 
 struct InputType
@@ -31,12 +30,7 @@ struct InputType
 
 float4 main(InputType input) : SV_TARGET
 {
-    float3 directionalColor = float3(0, 0, 0);
-    for (int lightIndex = 0; lightIndex < 1; ++lightIndex)
-    {
-        directionalColor += getDirectionalColor(input.normal, lightIndex);
-    }
-    
+    float3 directionalColor = getDirectionalColor(input.normal);
     float4 textureColor = mountainTexture0.Sample(sampler0, input.tex);
     float4 litColor = float4(directionalColor, 1) * textureColor;
     

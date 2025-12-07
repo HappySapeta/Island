@@ -35,7 +35,7 @@ public:
 		const std::vector<float>& waveAmplitudes,
 		const std::vector<float>& waveLengths, 
 		const std::vector<float>& waveSpeeds,
-		Light* light1, Light* light2, Camera* camera,
+		Light* directionalLight, Camera* camera,
 		ID3D11ShaderResourceView* skyboxTexture,
 		ID3D11ShaderResourceView* shadowMap
 	);
@@ -90,9 +90,9 @@ protected:
 	
 	struct DirectionalLightBufferType
 	{
-		XMFLOAT4 ambientColors[2];
-		XMFLOAT4 diffuseColors[2];
-		XMFLOAT4 lightDirections[2];
+		XMFLOAT4 ambientColor;
+		XMFLOAT4 diffuseColor;
+		XMFLOAT4 lightDirection;
 	};
 
 private:

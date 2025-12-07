@@ -25,8 +25,7 @@ public:
 		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix,
 		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors,
 		ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture, 
-		Light* light1, Light* light2,
-		Camera* camera, ID3D11ShaderResourceView* shadowMap
+		Light* directionalLight, Camera* camera, ID3D11ShaderResourceView* shadowMap
 	);
 	
 protected:
@@ -56,9 +55,9 @@ protected:
 	
 	struct DirectionalLightBufferType
 	{
-		XMFLOAT4 ambientColors[2];
-		XMFLOAT4 diffuseColors[2];
-		XMFLOAT4 lightDirections[2];
+		XMFLOAT4 ambientColor;
+		XMFLOAT4 diffuseColor;
+		XMFLOAT4 lightDirection;
 	};
 	
 private:

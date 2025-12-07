@@ -128,7 +128,7 @@ void MountainShader::setShaderParameters(
 	const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix,
 	const XMINT2& tessellationFactors, 
 	ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture, 
-	Light* light1, Light* light2, Camera* camera, ID3D11ShaderResourceView* shadowMap)
+	Light* directionalLight, Camera* camera, ID3D11ShaderResourceView* shadowMap)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
 	HRESULT result;
@@ -182,20 +182,12 @@ void MountainShader::setShaderParameters(
 		deviceContext->Map(directionalLightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		DirectionalLightBufferType* bufferPtr = static_cast<DirectionalLightBufferType*>(mappedSubresource.pData);
 		
-		if (light1)
+		if (directionalLight)
 		{
-			XMFLOAT3 lightDirection = light1->getDirection();
-			bufferPtr->ambientColors[0] = light1->getAmbientColour();
-			bufferPtr->diffuseColors[0] = light1->getDiffuseColour();
-			bufferPtr->lightDirections[0] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
-		}
-		
-		if (light2)
-		{
-			XMFLOAT3 lightDirection = light2->getDirection();
-			bufferPtr->ambientColors[1] = light2->getAmbientColour();
-			bufferPtr->diffuseColors[1] = light2->getDiffuseColour();
-			bufferPtr->lightDirections[1] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+			XMFLOAT3 lightDirection = directionalLight->getDirection();
+			bufferPtr->ambientColor = directionalLight->getAmbientColour();
+			bufferPtr->diffuseColor = directionalLight->getDiffuseColour();
+			bufferPtr->lightDirection = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
 		}
 		
 		deviceContext->Unmap(directionalLightBuffer, 0);

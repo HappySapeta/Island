@@ -144,7 +144,7 @@ void WaterShader::setShaderParameters
 	const vector<float>& waveAmplitudes,
 	const vector<float>& waveLengths,
 	const vector<float>& waveSpeeds, 
-	Light* light1, Light* light2, Camera* camera,
+	Light* directionalLight, Camera* camera,
 	ID3D11ShaderResourceView* skyboxTexture,
 	ID3D11ShaderResourceView* shadowMap
 )
@@ -162,8 +162,8 @@ void WaterShader::setShaderParameters
 		bufferPtr->worldMatrix = transposeWorld;
 		bufferPtr->viewMatrix = transposeView;
 		bufferPtr->projectionMatrix = transposeProjection;
-		bufferPtr->lightViewMatrix = light1->getViewMatrix();
-		bufferPtr->lightProjectionMatrix = light1->getOrthoMatrix();
+		bufferPtr->lightViewMatrix = directionalLight->getViewMatrix();
+		bufferPtr->lightProjectionMatrix = directionalLight->getOrthoMatrix();
 	
 		deviceContext->Unmap(matrixBuffer, 0);
 		deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
@@ -213,20 +213,12 @@ void WaterShader::setShaderParameters
 		deviceContext->Map(directionalLightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		DirectionalLightBufferType* bufferPtr = static_cast<DirectionalLightBufferType*>(mappedSubresource.pData);
 		
-		if (light1)
+		if (directionalLight)
 		{
-			XMFLOAT3 lightDirection = light1->getDirection();
-			bufferPtr->ambientColors[0] = light1->getAmbientColour();
-			bufferPtr->diffuseColors[0] = light1->getDiffuseColour();
-			bufferPtr->lightDirections[0] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
-		}
-		
-		if (light2)
-		{
-			XMFLOAT3 lightDirection = light2->getDirection();
-			bufferPtr->ambientColors[1] = light2->getAmbientColour();
-			bufferPtr->diffuseColors[1] = light2->getDiffuseColour();
-			bufferPtr->lightDirections[1] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+			XMFLOAT3 lightDirection = directionalLight->getDirection();
+			bufferPtr->ambientColor = directionalLight->getAmbientColour();
+			bufferPtr->diffuseColor = directionalLight->getDiffuseColour();
+			bufferPtr->lightDirection = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
 		}
 		
 		deviceContext->Unmap(directionalLightBuffer, 0);

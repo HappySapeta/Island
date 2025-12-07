@@ -197,7 +197,7 @@ void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projection
 		planeWorldMatrix, viewMatrix, 
 		projectionMatrix, {mountainMinTess, mountainMaxTess},
 		textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME),
-		directionalLight.get(), nullptr, camera, shadowMap->getDepthMapSRV()
+		directionalLight.get(), camera, shadowMap->getDepthMapSRV()
 	);
 	mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 }
@@ -222,7 +222,7 @@ void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMat
 		simTime,
 		XMINT2{waterTess, waterTess},
 		waveDirections, waveAmplitudes, waveLengths, waveSpeeds,
-		directionalLight.get(), nullptr, camera,
+		directionalLight.get(), camera,
 		textureMgr->getTexture(SKYBOX_TEXTURE_NAME), shadowMap->getDepthMapSRV()
 	);
 	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
