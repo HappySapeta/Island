@@ -17,8 +17,10 @@ public:
 	WaterShader
 	(
 		ID3D11Device* device, HWND hwnd, 
-		const wchar_t* vertexShader, const wchar_t* pixelShader,
-		const wchar_t* hullShader, const wchar_t* domainShader
+		const wchar_t* vertexShader, 
+		const wchar_t* hullShader, 
+		const wchar_t* domainShader,
+		const wchar_t* pixelShader
 	);
 	
 	void setShaderParameters
@@ -33,16 +35,32 @@ public:
 		const std::vector<float>& waveAmplitudes,
 		const std::vector<float>& waveLengths, 
 		const std::vector<float>& waveSpeeds,
-		Light* light,
-		Camera* camera
+		Light* directionalLight, Camera* camera,
+		ID3D11ShaderResourceView* skyboxTexture,
+		ID3D11ShaderResourceView* shadowMap
 	);
 
 protected:
 
-	virtual void initShader(const wchar_t* vertexShader, const wchar_t* pixelShader, const wchar_t* hullShader, const wchar_t* domainShader);
+	virtual void initShader
+	(
+		const wchar_t* vertexShader, 
+		const wchar_t* hullShader,
+		const wchar_t* domainShader,
+		const wchar_t* pixelShader 
+	);
 	void initShader(const wchar_t*, const wchar_t*) override {};
 
 protected:
+	
+	struct CustomMatrixBufferType
+	{
+		XMMATRIX worldMatrix;
+		XMMATRIX viewMatrix;
+		XMMATRIX projectionMatrix;
+		XMMATRIX lightViewMatrix;
+		XMMATRIX lightProjectionMatrix;
+	};
 	
 	struct TimeBufferType
 	{
@@ -64,11 +82,17 @@ protected:
 		XMINT2 padding;
 	};
 	
+	struct CameraBufferType
+	{
+		XMFLOAT3 cameraPosition;
+		float padding;
+	};
+	
 	struct DirectionalLightBufferType
 	{
-		XMFLOAT4 directionalAmbient;
-		XMFLOAT4 directionalDiffuse;
-		XMFLOAT4 directionalDirection;
+		XMFLOAT4 ambientColor;
+		XMFLOAT4 diffuseColor;
+		XMFLOAT4 lightDirection;
 	};
 
 private:
@@ -76,9 +100,10 @@ private:
 	ID3D11Buffer* timeBuffer;
 	ID3D11Buffer* matrixBuffer;
 	ID3D11Buffer* paramsBuffer;
+	ID3D11Buffer* cameraBuffer;
 	ID3D11Buffer* tessFactorBuffer;
 	ID3D11Buffer* directionalLightBuffer;
-	ID3D11SamplerState* diffuseSamplerState;
-	ID3D11SamplerState* heightMapSamplerState;
+	ID3D11SamplerState* skyboxSamplerState;
+	ID3D11SamplerState* shadowMapSamplerState;
 };
 

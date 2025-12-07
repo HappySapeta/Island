@@ -7,6 +7,7 @@
 #include <random>
 
 #include "DXF.h"
+#include "src/MountainDepthShader.h"
 #include "src/MountainShader.h"
 #include "src/QuadTessellationMesh.h"
 #include "src/SkyboxShader.h"
@@ -23,12 +24,14 @@ public:
 
 protected:
 	
+	void updateLights();
 	void updateSimTime();
 	void initWaveCharacteristics(const bool repeat);
 	void RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
 	bool render();
+	void RenderShadowMap();
 	void randomizeWaveDirections();
 	void gui();
 	
@@ -41,6 +44,9 @@ protected:
 	std::unique_ptr<WaterShader> waterShader;
 	std::unique_ptr<SkyboxShader> skyboxShader;
 	std::unique_ptr<Light> directionalLight;
+	
+	std::unique_ptr<ShadowMap> shadowMap;
+	std::unique_ptr<MountainDepthShader> depthShader;
 
 private:
 	
@@ -50,18 +56,24 @@ private:
 	bool shouldRenderMountain = true;
 	bool shouldRenderSkybox = true;
 	
-	float waterPlaneOffsetY = 2.5f;
-	
 	int mountainMinTess = 8;
 	int mountainMaxTess = 64;
 	int waterTess = 64;
 	
-	std::vector<XMFLOAT2> waveDirections;
-	XMFLOAT2 waveLengthCoeffs = {0.863f, 0.841f};
-	XMFLOAT2 waveAmplitudeCoeffs = {0.476f, 0.906f};
-	XMFLOAT2 waveSpeedCoeffs = {0.120f, 0.875f};
+	XMFLOAT2 waveLengthCoeffs = {0.153f, 0.872f};
+	XMFLOAT2 waveAmplitudeCoeffs = {0.545f, 0.861f};
+	XMFLOAT2 waveSpeedCoeffs = {0.146f, 0.895f};
+	
+	float directionalLightPosition[3] =  {0.0f, 50.0f,  50.0f};
+	float directionalLightDirection[3] = {0.2f, -0.4f,  -1.0f};
+	float directionalLightDiffuse[3] = 	 {1.0f,  1.0f,   1.0f};
+	float directionalLightAmbient[3] =	 {0.1f,  0.1f,   0.1f};
+	
 #pragma endregion
 	
+	float waterPlaneOffsetY = 2.5f;
+	
+	std::vector<XMFLOAT2> waveDirections;
 	std::vector<float> waveLengths;
 	std::vector<float> waveAmplitudes;
 	std::vector<float> waveSpeeds;
@@ -69,6 +81,8 @@ private:
 	float simTime = 0.0f;
 	
 	std::random_device randomDevice;
+	ID3D11RasterizerState* skyboxRasterizerState = nullptr;
+	ID3D11RasterizerState* defaultRasterizerState = nullptr;
 };
 
 #endif

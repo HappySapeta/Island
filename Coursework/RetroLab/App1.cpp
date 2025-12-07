@@ -29,22 +29,33 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_RESOLUITON);
 	skyboxCube = std::make_unique<CubeMesh>(renderer->getDevice(), renderer->getDeviceContext());
 	
+	shadowMap = std::make_unique<ShadowMap>(renderer->getDevice(), 2048, 2048);
+	
 	mountainShader = std::make_unique<MountainShader>
 	(
 		renderer->getDevice(), hwnd, 
 		BASIC_VERTEX_SHADER_NAME, 
-		MOUNTAIN_PIXEL_SHADER_NAME, 
 		MOUNTAIN_HULL_SHADER_NAME, 
-		MOUNTAIN_DOMAIN_SHADER_NAME
+		MOUNTAIN_DOMAIN_SHADER_NAME,
+		MOUNTAIN_PIXEL_SHADER_NAME 
+	);
+	
+	depthShader = std::make_unique<MountainDepthShader>
+	(
+		renderer->getDevice(), hwnd,
+		BASIC_VERTEX_SHADER_NAME,
+		MOUNTAIN_DEPTH_HULL_SHADER_NAME,
+		MOUNTAIN_DEPTH_DOMAIN_SHADER_NAME,
+		BASIC_PIXEL_SHADER_NAME
 	);
 	
 	waterShader = std::make_unique<WaterShader>
 	(
 		renderer->getDevice(), hwnd,
 		BASIC_VERTEX_SHADER_NAME, 
-		WATER_PIXEL_SHADER_NAME, 
 		WATER_HULL_SHADER_NAME, 
-		WATER_DOMAIN_SHADER_NAME
+		WATER_DOMAIN_SHADER_NAME,
+		WATER_PIXEL_SHADER_NAME
 	);
 	
 	skyboxShader = std::make_unique<SkyboxShader>
@@ -55,12 +66,19 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	);
 	
 	directionalLight = std::make_unique<Light>();
-	directionalLight->setAmbientColour(0.1f, 0.1f, 0.1f, 1.0f);
-	directionalLight->setDiffuseColour(1.0f, 1.0f, 1.0f, 1.0f);
-	directionalLight->setDirection(-1.0f, -0.5f, 1.0f);
+	directionalLight->generateOrthoMatrix(200.0f, 200.0f, 0.1f, 200.0f);
+	updateLights();
 	
-	camera->setPosition(0.0f, 5.0f, -50.0f);
-	camera->setRotation(0.0f, 0.0f, 0.0f);
+	D3D11_RASTERIZER_DESC rasterizerStateDesc = {};
+	rasterizerStateDesc.CullMode = D3D11_CULL_FRONT;
+	rasterizerStateDesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerStateDesc.DepthClipEnable = true;
+	rasterizerStateDesc.FrontCounterClockwise = true;
+
+	renderer->getDevice()->CreateRasterizerState(&rasterizerStateDesc, &skyboxRasterizerState);
+	
+	camera->setPosition(50.0f, 20.0f, 10.0f);
+	camera->setRotation(20.0f, -100.0f, 0.0f);
 	camera->update();
 }
 
@@ -89,6 +107,7 @@ bool App1::frame()
 	bool result;
 
 	initWaveCharacteristics(true);
+	updateLights();
 	updateSimTime();
 	result = BaseApplication::frame();
 	if (!result)
@@ -108,6 +127,8 @@ bool App1::frame()
 
 bool App1::render()
 {
+	RenderShadowMap();
+	
 	// Clear the scene. (default blue colour)
 	renderer->beginScene(0.39f, 0.58f, 0.92f, 1.0f);
 
@@ -131,6 +152,31 @@ bool App1::render()
 	return true;
 }
 
+void App1::RenderShadowMap()
+{
+	shadowMap->BindDsvAndSetNullRenderTarget(renderer->getDeviceContext());
+	
+	directionalLight->generateViewMatrix();
+	XMMATRIX viewMatrix = directionalLight->getViewMatrix();
+	XMMATRIX projectionMatrix = directionalLight->getOrthoMatrix();
+	XMMATRIX worldMatrix = renderer->getWorldMatrix();
+	worldMatrix *= XMMatrixScaling(static_cast<float>(MOUNTAIN_PLANE_SIZE), static_cast<float>(MOUNTAIN_PLANE_SIZE), 1.0f);
+	worldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);
+	
+	mountainPlane->sendData(renderer->getDeviceContext(), D3D11_PRIMITIVE_TOPOLOGY_4_CONTROL_POINT_PATCHLIST);
+	depthShader->setShaderParameters
+	(
+		renderer->getDeviceContext(), 
+		worldMatrix, viewMatrix, projectionMatrix,
+		{mountainMaxTess, mountainMaxTess}, 
+		textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME)
+	);
+	depthShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
+	
+	renderer->setBackBufferRenderTarget();
+	renderer->resetViewport();
+}
+
 void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
 {
 	if (!shouldRenderMountain)
@@ -150,7 +196,7 @@ void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projection
 		planeWorldMatrix, viewMatrix, 
 		projectionMatrix, {mountainMinTess, mountainMaxTess},
 		textureMgr->getTexture(MOUNTAIN_TEXTURE_NAME), textureMgr->getTexture(MOUNTAIN_HEIGHT_MAP_NAME),
-		directionalLight.get(), camera
+		directionalLight.get(), camera, shadowMap->getDepthMapSRV()
 	);
 	mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 }
@@ -175,7 +221,8 @@ void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMat
 		simTime,
 		XMINT2{waterTess, waterTess},
 		waveDirections, waveAmplitudes, waveLengths, waveSpeeds,
-		directionalLight.get(), camera
+		directionalLight.get(), camera,
+		textureMgr->getTexture(SKYBOX_TEXTURE_NAME), shadowMap->getDepthMapSRV()
 	);
 	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 }
@@ -188,14 +235,18 @@ void App1::RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMa
 	}
 	
 	XMMATRIX skyboxWorldMatrix = renderer->getWorldMatrix();
-	skyboxWorldMatrix *= XMMatrixScaling(-1000.0f, -1000.0f, -1000.0f);
-	skyboxWorldMatrix *= XMMatrixRotationZ(XM_PI);
+	skyboxWorldMatrix *= XMMatrixScaling(1000.0f, 1000.0f, 1000.0f);
 	XMFLOAT3 cameraPosition = camera->getPosition();
 	skyboxWorldMatrix *= XMMatrixTranslation(cameraPosition.x, cameraPosition.y, cameraPosition.z);
+	
+	renderer->getDeviceContext()->RSGetState(&defaultRasterizerState);
+	renderer->getDeviceContext()->RSSetState(skyboxRasterizerState);
 	
 	skyboxCube->sendData(renderer->getDeviceContext());
 	skyboxShader->setShaderParameters(renderer->getDeviceContext(), skyboxWorldMatrix, viewMatrix, projectionMatrix, textureMgr->getTexture(SKYBOX_TEXTURE_NAME));
 	skyboxShader->render(renderer->getDeviceContext(), skyboxCube->getIndexCount());
+	
+	renderer->getDeviceContext()->RSSetState(defaultRasterizerState);
 }
 
 void App1::randomizeWaveDirections()
@@ -228,7 +279,6 @@ void App1::gui()
 	ImGui::Checkbox("Water", &shouldRenderWater);
 	ImGui::Checkbox("Mountain", &shouldRenderMountain);
 	ImGui::Checkbox("Skybox", &shouldRenderSkybox);
-	ImGui::InputFloat("Water Plane Offest Y", &waterPlaneOffsetY);
 	
 	ImGui::Spacing();
 	
@@ -240,38 +290,34 @@ void App1::gui()
 	
 	ImGui::SliderFloat("Wave Length Coefficients : a", &waveLengthCoeffs.x, 0.0f, 1.0f);
 	ImGui::SliderFloat("Wave Length Coefficients : b", &waveLengthCoeffs.y, 0.0f, 1.0f);
-	
 	ImGui::SliderFloat("Wave Amplitude Coefficients : a", &waveAmplitudeCoeffs.x, 0.0f, 1.0f);
 	ImGui::SliderFloat("Wave Amplitude Coefficients : b", &waveAmplitudeCoeffs.y, 0.0f, 1.0f);
-	
 	ImGui::SliderFloat("Wave Speed Coefficients : a", &waveSpeedCoeffs.x, 0.0f, 1.0f);
 	ImGui::SliderFloat("Wave Speed Coefficients : b", &waveSpeedCoeffs.y, 0.0f, 1.0f);
-	
-	for (int w = 0; w < waveDirections.size(); ++w)
-	{
-		float buffer[2]{};
-		{
-			buffer[0] = waveDirections[w].x;
-			buffer[1] = waveDirections[w].y;
-		
-			const std::string label = std::format("Wave {} Direction (X, Z)", w + 1);
-			ImGui::InputFloat2(label.c_str(), buffer, 1, ImGuiInputTextFlags_AllowTabInput);
-		
-			waveDirections[w].x = buffer[0];
-			waveDirections[w].y = buffer[1];
-		}
-		
-		ImGui::Spacing();
-	}
 	
 	if (ImGui::Button("Randomize Wave Directions", {300, 20}))
 	{
 		randomizeWaveDirections();
 	}
 	
+	ImGui::Spacing();
+	
+	ImGui::SliderFloat3("Light Position", directionalLightPosition, -100, 100, "%.0f");
+	ImGui::SliderFloat3("Light Direction", directionalLightDirection, -1, 1, "%.1f");
+	ImGui::SliderFloat3("Light Diffuse", directionalLightDiffuse, 0, 1, "%.1f");
+	ImGui::SliderFloat3("Light Ambient", directionalLightAmbient, 0, 1, "%.1f");
+	
 	// Render UI
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+}
+
+void App1::updateLights()
+{
+	directionalLight->setAmbientColour( directionalLightAmbient[0], directionalLightAmbient[1], directionalLightAmbient[2], 1 );
+	directionalLight->setDiffuseColour( directionalLightDiffuse[0], directionalLightDiffuse[1], directionalLightDiffuse[2], 1 );
+	directionalLight->setDirection( directionalLightDirection[0], directionalLightDirection[1], directionalLightDirection[2]);
+	directionalLight->setPosition(directionalLightPosition[0], directionalLightPosition[1], directionalLightPosition[2]);
 }
 
 void App1::updateSimTime()
@@ -281,6 +327,7 @@ void App1::updateSimTime()
 
 App1::~App1()
 {
+	skyboxRasterizerState->Release();
 	// Run base application deconstructor
 	BaseApplication::~BaseApplication();
 }

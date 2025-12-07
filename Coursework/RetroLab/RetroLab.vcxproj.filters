@@ -7,6 +7,7 @@
     <ClCompile Include="src\MountainShader.cpp" />
     <ClCompile Include="WaterShader.cpp" />
     <ClCompile Include="src\SkyboxShader.cpp" />
+    <ClCompile Include="src\MountainDepthShader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App1.h" />
@@ -14,6 +15,7 @@
     <ClInclude Include="src\MountainShader.h" />
     <ClInclude Include="src\WaterShader.h" />
     <ClInclude Include="src\SkyboxShader.h" />
+    <ClInclude Include="src\MountainDepthShader.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Shaders">
@@ -46,6 +48,15 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="res\shaders\skybox_vs.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="res\shaders\mountain_depth_ds.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="res\shaders\basic_ps.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="res\shaders\mountain_depth_hs.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>
