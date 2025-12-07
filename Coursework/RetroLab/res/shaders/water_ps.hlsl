@@ -1,5 +1,7 @@
 // Water pixel shader
 
+static const float INTENSITY_MULTIPLIER = 2.0f;
+
 TextureCube skyboxTexture : register(t0);
 SamplerState skyboxSampler : register(s0);
 
@@ -76,7 +78,7 @@ float3 getDirectionalColor(const float3 normal, const float4 lightViewPos)
     }
     
     float intensity = dot(normal, normalize(-lightDirection.xyz));
-    return diffuseColor.xyz * intensity;
+    return diffuseColor.xyz * intensity * INTENSITY_MULTIPLIER;
 }
 
 float3 getReflectedColor(const float3 normal, const float3 position)

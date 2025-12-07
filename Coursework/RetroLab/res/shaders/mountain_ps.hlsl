@@ -1,5 +1,6 @@
 // Basic pixel shader
 
+static const float INTENSITY_MULTIPLIER = 2.0f;
 static const float GAMMA_CORRECTION = 1.6;
 
 Texture2D mountainTexture : register(t0);
@@ -63,7 +64,7 @@ float3 getDirectionalColor(const float3 normal, const float4 lightViewPos)
     }
     
     float intensity = dot(normal, normalize(-lightDirection.xyz));
-    return diffuseColor.xyz * intensity;
+    return diffuseColor.xyz * intensity *  INTENSITY_MULTIPLIER;
 }
 
 
