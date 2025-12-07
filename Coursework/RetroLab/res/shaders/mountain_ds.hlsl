@@ -28,10 +28,11 @@ struct InputType
 
 struct OutputType
 {
-    float4 position : SV_Position;
-    float2 tex : TEXCOORD0;
+    float4 projectedPos : SV_Position;
+    float4 viewPos : POSITION0;
+    float4 lightViewPos : POSITION1;
     float3 normal : NORMAL;
-    float4 lightViewPos : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 float SampleHeight(float2 texcoord)
@@ -81,8 +82,8 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
         
     // Projected position.
     float4 vertexWorldPosition = getWorldVertexPosition(uvCoord, patch); 
-    output.position = mul(vertexWorldPosition, viewMatrix);
-    output.position = mul(output.position, projectionMatrix);
+    output.projectedPos = mul(vertexWorldPosition, viewMatrix);
+    output.projectedPos = mul(output.projectedPos, projectionMatrix);
         
     // Normals
     const float step = 0.01f;
@@ -96,6 +97,8 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     // Light view position
     output.lightViewPos = mul(vertexWorldPosition, lightViewMatrix);
     output.lightViewPos = mul(output.lightViewPos, lightProjectionMatrix);
+    
+    output.viewPos = mul(vertexWorldPosition, viewMatrix);
     
     return output;
 }

@@ -28,6 +28,9 @@ static const wchar_t* SKYBOX_TEXTURE_PATH = L"res/skybox.dds";
 static const wchar_t* SKYBOX_VERTEX_SHADER_NAME = L"skybox_vs.cso";
 static const wchar_t* SKYBOX_PIXEL_SHADER_NAME = L"skybox_ps.cso";
 
+static const wchar_t* SCREEN_VERTEX_SHADER_NAME = L"screen_vs.cso";
+static const wchar_t* SCREEN_PIXEL_SHADER_NAME = L"screen_ps.cso";
+
 constexpr int MOUNTAIN_PLANE_SIZE = 100;
 constexpr int MOUNTAIN_RESOLUTION = 20;
 constexpr int WATER_PLANE_SIZE = 200;

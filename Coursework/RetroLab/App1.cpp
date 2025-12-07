@@ -28,6 +28,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), MOUNTAIN_RESOLUTION);
 	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_RESOLUITON);
 	skyboxCube = std::make_unique<CubeMesh>(renderer->getDevice(), renderer->getDeviceContext());
+	screenMesh = std::make_unique<OrthoMesh>(renderer->getDevice(), renderer->getDeviceContext(), SCREEN_WIDTH, SCREEN_HEIGHT);
 	
 	shadowMap = std::make_unique<ShadowMap>(renderer->getDevice(), 2048, 2048);
 	
@@ -65,6 +66,13 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 		SKYBOX_PIXEL_SHADER_NAME
 	);
 	
+	textureShader = std::make_unique<TextureShader>
+	(
+		renderer->getDevice(), hwnd,
+		SCREEN_VERTEX_SHADER_NAME,
+		SCREEN_PIXEL_SHADER_NAME
+	);
+	
 	directionalLight = std::make_unique<Light>();
 	directionalLight->generateOrthoMatrix(200.0f, 200.0f, 0.1f, 200.0f);
 	updateLights();
@@ -75,6 +83,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	rasterizerStateDesc.DepthClipEnable = true;
 	rasterizerStateDesc.FrontCounterClockwise = true;
 
+	renderTexture = std::make_unique<RenderTexture>(renderer->getDevice(), SCREEN_WIDTH, SCREEN_HEIGHT, 0.1f, 1000.0f);
 	renderer->getDevice()->CreateRasterizerState(&rasterizerStateDesc, &skyboxRasterizerState);
 	
 	camera->setPosition(50.0f, 20.0f, 10.0f);
@@ -125,13 +134,11 @@ bool App1::frame()
 	return true;
 }
 
-bool App1::render()
+void App1::RenderMainPass()
 {
-	RenderShadowMap();
+	renderTexture->setRenderTarget(renderer->getDeviceContext());
+	renderTexture->clearRenderTarget(renderer->getDeviceContext(), 0, 0, 0, 1);
 	
-	// Clear the scene. (default blue colour)
-	renderer->beginScene(0.39f, 0.58f, 0.92f, 1.0f);
-
 	// Generate the view matrix based on the camera's position.
 	camera->update();
 
@@ -142,6 +149,39 @@ bool App1::render()
 	RenderMountain(viewMatrix, projectionMatrix);
 	RenderWater(viewMatrix, projectionMatrix);
 	RenderSkybox(viewMatrix, projectionMatrix);
+	
+	renderer->setBackBufferRenderTarget();
+}
+
+void App1::RenderFinalPass()
+{
+	renderer->setZBuffer(false);
+	const XMMATRIX worldMatrix = renderer->getWorldMatrix();
+	const XMMATRIX orthoViewMatrix = camera->getOrthoViewMatrix(); 
+	const XMMATRIX orthoMatrix = renderer->getOrthoMatrix();
+	
+	screenMesh->sendData(renderer->getDeviceContext());
+	textureShader->setShaderParameters
+	(
+		renderer->getDeviceContext(), 
+		worldMatrix, orthoViewMatrix, orthoMatrix,
+		renderTexture->getShaderResourceView(),
+		XMFLOAT4(fogColor[0], fogColor[1], fogColor[2], 1.0f), XMFLOAT3(fogParams[0], fogParams[1], fogIntensity)
+	);
+	textureShader->render(renderer->getDeviceContext(), screenMesh->getIndexCount());
+	
+	renderer->setZBuffer(true);
+}
+
+bool App1::render()
+{
+	RenderShadowMap();
+	
+	// Clear the scene. (default blue colour)
+	renderer->beginScene(0.39f, 0.58f, 0.92f, 1.0f);
+
+	RenderMainPass();
+	RenderFinalPass();
 	
 	// Render GUI
 	gui();
@@ -285,6 +325,12 @@ void App1::gui()
 	ImGui::SliderInt("Minimum Tessellation", &mountainMinTess, 1, 64);
 	ImGui::SliderInt("Maximum Tessellation", &mountainMaxTess, 1, 64);
 	ImGui::SliderInt("Water Tessellation", &waterTess, 1, 64);
+	
+	ImGui::Spacing();
+	
+	ImGui::ColorPicker3("Fog color", fogColor);
+	ImGui::SliderFloat2("Fog Near, End", fogParams, 1.0f, 1000.0f);
+	ImGui::SliderFloat("Fog Intensity", &fogIntensity, 0.0f, 1.0f);
 
 	ImGui::Spacing();
 	

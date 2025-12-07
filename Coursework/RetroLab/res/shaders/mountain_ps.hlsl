@@ -1,7 +1,7 @@
 // Basic pixel shader
 
-static const float INTENSITY_MULTIPLIER = 2.0f;
 static const float GAMMA_CORRECTION = 1.6;
+static const float SHADOW_BIAS = 0.0001f;
 
 Texture2D mountainTexture : register(t0);
 SamplerState textureSampler : register(s0);
@@ -57,23 +57,24 @@ float3 getDirectionalColor(const float3 normal, const float4 lightViewPos)
     float2 pTexCoord = getProjectiveCoords(lightViewPos);
     if (hasDepthData(pTexCoord))
     {
-        if (isInShadow(pTexCoord, lightViewPos, 0.05f))
+        if (isInShadow(pTexCoord, lightViewPos, SHADOW_BIAS))
         {
             return ambientColor.xyz;
         }
     }
     
     float intensity = dot(normal, normalize(-lightDirection.xyz));
-    return diffuseColor.xyz * intensity *  INTENSITY_MULTIPLIER;
+    return diffuseColor.xyz * intensity + ambientColor.xyz;
 }
 
 
 struct InputType
 {
-    float4 position : SV_Position;
-    float2 tex : TEXCOORD0;
+    float4 projectedPos : SV_Position;
+    float4 viewPos : POSITION0;
+    float4 lightViewPos : POSITION1;
     float3 normal : NORMAL;
-    float4 lightViewPos : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 float4 main(InputType input) : SV_TARGET
@@ -82,7 +83,8 @@ float4 main(InputType input) : SV_TARGET
     float4 textureColor = mountainTexture.Sample(textureSampler, input.tex);
     float4 litColor = float4(directionalColor, 1) * textureColor;
     
-    float4 finalColor = pow(litColor, GAMMA_CORRECTION);
+    float4 finalColor = litColor;
     
+    finalColor.a = input.viewPos.z;
     return finalColor;
 }

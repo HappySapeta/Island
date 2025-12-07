@@ -42,11 +42,12 @@ struct InputType
 
 struct OutputType
 {
-    float4 position : SV_Position;
-    float4 worldPosition : POSITION1;
-    float2 tex : TEXCOORD0;
+    float4 projectedPos : SV_Position;
+    float4 lightViewPos : POSITION0;
+    float4 viewPos : POSITION1;
+    float4 worldPos : POSITION2;
     float3 normal : NORMAL;
-    float4 lightViewPos : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 float getWaveContribution(const float3 pos, const int w)
@@ -98,9 +99,9 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     float4 vertexWorldPosition = getVertexWorldPosition(uvCoord, patch);
     // Vertex position.
     {
-        output.worldPosition = vertexWorldPosition;
-        output.position = mul(output.worldPosition, viewMatrix);
-        output.position = mul(output.position, projectionMatrix);
+        output.worldPos = vertexWorldPosition;
+        output.projectedPos = mul(output.worldPos, viewMatrix);
+        output.projectedPos = mul(output.projectedPos, projectionMatrix);
     }
         
     // Texture coordinates.
@@ -127,6 +128,8 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
         output.lightViewPos = mul(vertexWorldPosition, lightViewMatrix);
         output.lightViewPos = mul(output.lightViewPos, lightProjectionMatrix);
     }
+    
+    output.viewPos = mul(vertexWorldPosition, viewMatrix);
     
     return output;
 }

@@ -1,6 +1,6 @@
 // Water pixel shader
 
-static const float INTENSITY_MULTIPLIER = 2.0f;
+static const float SHADOW_BIAS = 0.0001f;
 
 TextureCube skyboxTexture : register(t0);
 SamplerState skyboxSampler : register(s0);
@@ -23,11 +23,12 @@ cbuffer CameraBuffer : register(b1)
 
 struct InputType
 {
-    float4 position : SV_Position;
-    float4 worldPosition : POSITION1;
-    float2 tex : TEXCOORD0;
+    float4 projectedPos : SV_Position;
+    float4 lightViewPos : POSITION0;
+    float4 viewPos : POSITION1;
+    float4 worldPos : POSITION2;
     float3 normal : NORMAL;
-    float4 lightViewPos : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 bool hasDepthData(float2 uv)
@@ -68,17 +69,19 @@ float2 getProjectiveCoords(float4 lightViewPosition)
 
 float3 getDirectionalColor(const float3 normal, const float4 lightViewPos)
 {
+    float intensity = dot(normal, normalize(-lightDirection.xyz));
+    float3 color = diffuseColor.xyz * intensity + ambientColor.xyz;
+    
     float2 pTexCoord = getProjectiveCoords(lightViewPos);
     if (hasDepthData(pTexCoord))
     {
-        if (isInShadow(pTexCoord, lightViewPos, 0.05f))
+        if (isInShadow(pTexCoord, lightViewPos, SHADOW_BIAS))
         {
-            return ambientColor.xyz;
+            color = ambientColor.xyz;
         }
     }
     
-    float intensity = dot(normal, normalize(-lightDirection.xyz));
-    return diffuseColor.xyz * intensity * INTENSITY_MULTIPLIER;
+    return color;
 }
 
 float3 getReflectedColor(const float3 normal, const float3 position)
@@ -91,9 +94,10 @@ float3 getReflectedColor(const float3 normal, const float3 position)
 float4 main(InputType input) : SV_TARGET
 {
     float3 directionalColor = getDirectionalColor(input.normal, input.lightViewPos);
-    float3 reflectedColor = getReflectedColor(input.normal, input.worldPosition.xyz);
+    float3 reflectedColor = getReflectedColor(input.normal, input.worldPos.xyz);
     
     float4 finalColor = float4(directionalColor * reflectedColor, 1);
     
-    return saturate(finalColor);
+    finalColor.a = input.viewPos.z;
+    return finalColor;
 }

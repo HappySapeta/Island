@@ -11,6 +11,7 @@
 #include "src/MountainShader.h"
 #include "src/QuadTessellationMesh.h"
 #include "src/SkyboxShader.h"
+#include "src/TextureShader.h"
 #include "src/WaterShader.h"
 
 
@@ -27,9 +28,11 @@ protected:
 	void updateLights();
 	void updateSimTime();
 	void initWaveCharacteristics(const bool repeat);
+	void RenderMainPass();
 	void RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
+	void RenderFinalPass();
 	bool render();
 	void RenderShadowMap();
 	void randomizeWaveDirections();
@@ -46,7 +49,10 @@ protected:
 	std::unique_ptr<Light> directionalLight;
 	
 	std::unique_ptr<ShadowMap> shadowMap;
+	std::unique_ptr<RenderTexture> renderTexture;
 	std::unique_ptr<MountainDepthShader> depthShader;
+	std::unique_ptr<OrthoMesh> screenMesh;
+	std::unique_ptr<TextureShader> textureShader;
 
 private:
 	
@@ -68,6 +74,10 @@ private:
 	float directionalLightDirection[3] = {0.2f, -0.4f,  -1.0f};
 	float directionalLightDiffuse[3] = 	 {1.0f,  1.0f,   1.0f};
 	float directionalLightAmbient[3] =	 {0.1f,  0.1f,   0.1f};
+	
+	float fogColor[3] = {1, 1, 1};
+	float fogParams[2] = {1.0f, 500.0f};
+	float fogIntensity = 1.0f;
 	
 #pragma endregion
 	
