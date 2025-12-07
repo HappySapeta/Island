@@ -46,7 +46,7 @@ struct OutputType
     float4 worldPosition : POSITION1;
     float2 tex : TEXCOORD0;
     float3 normal : NORMAL;
-    float4 lightViewPos : TEXCOORD1;
+    float4 lightViewPos : POSITION;
 };
 
 float getWaveContribution(const float3 pos, const int w)
@@ -124,9 +124,7 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     
     // Calculate vertex position from light's perspective.    
     {
-        float3 vertexPosition = getVertexPosition(uvCoord, patch);
-        output.lightViewPos = mul(float4(vertexPosition, 1.0f), worldMatrix);
-        output.lightViewPos = mul(output.lightViewPos, lightViewMatrix);
+        output.lightViewPos = mul(vertexWorldPosition, lightViewMatrix);
         output.lightViewPos = mul(output.lightViewPos, lightProjectionMatrix);
     }
     

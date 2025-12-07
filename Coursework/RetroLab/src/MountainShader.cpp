@@ -34,7 +34,7 @@ void MountainShader::initShader
 	{
 		D3D11_BUFFER_DESC matrixBufferDesc;
 		matrixBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-		matrixBufferDesc.ByteWidth = sizeof(MatrixBufferType);
+		matrixBufferDesc.ByteWidth = sizeof(CustomMatrixBufferType);
 		matrixBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 		matrixBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 		matrixBufferDesc.MiscFlags = 0;
@@ -140,10 +140,12 @@ void MountainShader::setShaderParameters(
 		const XMMATRIX transposeProjection = XMMatrixTranspose(projectionMatrix);
 		
 		result = deviceContext->Map(matrixBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
-		MatrixBufferType* matrixPtr = static_cast<MatrixBufferType*>(mappedSubresource.pData);
-		matrixPtr->world = transposeWorld;
-		matrixPtr->view = transposeView;
-		matrixPtr->projection = transposeProjection;
+		CustomMatrixBufferType* matrixPtr = static_cast<CustomMatrixBufferType*>(mappedSubresource.pData);
+		matrixPtr->worldMatrix = transposeWorld;
+		matrixPtr->viewMatrix = transposeView;
+		matrixPtr->projectionMatrix = transposeProjection;
+		matrixPtr->lightViewMatrix = XMMatrixTranspose(directionalLight->getViewMatrix());
+		matrixPtr->lightProjectionMatrix = XMMatrixTranspose(directionalLight->getOrthoMatrix());
 	
 		deviceContext->Unmap(matrixBuffer, 0);
 		deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
@@ -157,7 +159,7 @@ void MountainShader::setShaderParameters(
 	
 	// Set tessellation factor buffer in hull shader.
 	{
-		result = deviceContext->Map(tessFactorBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		deviceContext->Map(tessFactorBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		TessellationFactorBufferType* bufferPtr = static_cast<TessellationFactorBufferType*>(mappedSubresource.pData);
 		bufferPtr->tessellationFactors = tessellationFactors;
 		bufferPtr->padding = XMINT2(0,0);
@@ -168,7 +170,7 @@ void MountainShader::setShaderParameters(
 	
 	// Set camera buffer in hull shader.
 	{
-		result = deviceContext->Map(cameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
+		deviceContext->Map(cameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		CameraBufferType* bufferPtr = static_cast<CameraBufferType*>(mappedSubresource.pData);
 		bufferPtr->worldMatrix = XMMatrixTranspose(worldMatrix);
 		const XMFLOAT3 cameraPosition = camera->getPosition();

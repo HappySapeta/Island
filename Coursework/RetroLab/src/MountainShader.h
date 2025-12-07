@@ -41,6 +41,15 @@ protected:
 	
 protected:
 	
+	struct CustomMatrixBufferType
+	{
+		XMMATRIX worldMatrix;
+		XMMATRIX viewMatrix;
+		XMMATRIX projectionMatrix;
+		XMMATRIX lightViewMatrix;
+		XMMATRIX lightProjectionMatrix;
+	};
+	
 	struct TessellationFactorBufferType
 	{
 		XMINT2 tessellationFactors;

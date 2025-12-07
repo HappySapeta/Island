@@ -66,8 +66,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	);
 	
 	directionalLight = std::make_unique<Light>();
-	//directionalLight->generateOrthoMatrix(200.0f, 200.0f, 0.1f, 200.0f);
-	directionalLight->generateProjectionMatrix(0.1f, 200.0f);
+	directionalLight->generateOrthoMatrix(200.0f, 200.0f, 0.1f, 200.0f);
 	updateLights();
 	
 	D3D11_RASTERIZER_DESC rasterizerStateDesc = {};
@@ -78,8 +77,8 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 
 	renderer->getDevice()->CreateRasterizerState(&rasterizerStateDesc, &skyboxRasterizerState);
 	
-	camera->setPosition(-40.0f, 20.0f, -40.0f);
-	camera->setRotation(22.5f, 60.0f, 0.0f);
+	camera->setPosition(50.0f, 20.0f, 10.0f);
+	camera->setRotation(20.0f, -100.0f, 0.0f);
 	camera->update();
 }
 
@@ -159,7 +158,7 @@ void App1::RenderShadowMap()
 	
 	directionalLight->generateViewMatrix();
 	XMMATRIX viewMatrix = directionalLight->getViewMatrix();
-	XMMATRIX projectionMatrix = directionalLight->getProjectionMatrix();
+	XMMATRIX projectionMatrix = directionalLight->getOrthoMatrix();
 	XMMATRIX worldMatrix = renderer->getWorldMatrix();
 	worldMatrix *= XMMatrixScaling(static_cast<float>(MOUNTAIN_PLANE_SIZE), static_cast<float>(MOUNTAIN_PLANE_SIZE), 1.0f);
 	worldMatrix *= XMMatrixRotationRollPitchYaw(XM_PI / 2, 0.0f, 0.0f);

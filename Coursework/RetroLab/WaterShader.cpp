@@ -153,17 +153,13 @@ void WaterShader::setShaderParameters
 	
 	// Set matrix buffer in domain shader.
 	{
-		const XMMATRIX transposeWorld = XMMatrixTranspose(worldMatrix);
-		const XMMATRIX transposeView = XMMatrixTranspose(viewMatrix);
-		const XMMATRIX transposeProjection = XMMatrixTranspose(projectionMatrix);
-		
 		deviceContext->Map(matrixBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		CustomMatrixBufferType* bufferPtr = static_cast<CustomMatrixBufferType*>(mappedSubresource.pData);
-		bufferPtr->worldMatrix = transposeWorld;
-		bufferPtr->viewMatrix = transposeView;
-		bufferPtr->projectionMatrix = transposeProjection;
-		bufferPtr->lightViewMatrix = directionalLight->getViewMatrix();
-		bufferPtr->lightProjectionMatrix = directionalLight->getOrthoMatrix();
+		bufferPtr->worldMatrix = XMMatrixTranspose(worldMatrix);
+		bufferPtr->viewMatrix = XMMatrixTranspose(viewMatrix);
+		bufferPtr->projectionMatrix = XMMatrixTranspose(projectionMatrix);
+		bufferPtr->lightViewMatrix = XMMatrixTranspose(directionalLight->getViewMatrix());
+		bufferPtr->lightProjectionMatrix = XMMatrixTranspose(directionalLight->getOrthoMatrix());
 	
 		deviceContext->Unmap(matrixBuffer, 0);
 		deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);

@@ -25,32 +25,34 @@ struct InputType
     float4 worldPosition : POSITION1;
     float2 tex : TEXCOORD0;
     float3 normal : NORMAL;
-    float4 lightViewPos : TEXCOORD1;
+    float4 lightViewPos : POSITION;
 };
 
 bool hasDepthData(float2 uv)
 {
+    bool result = true;
     if (uv.x < 0.f || uv.x > 1.f || uv.y < 0.f || uv.y > 1.f)
     {
-        return false;
+        result = false;
     }
-    return true;
+    return result;
 }
 
-bool isInShadow(Texture2D sMap, float2 uv, float4 lightViewPosition, float bias)
+bool isInShadow(float2 uv, float4 lightViewPosition, float bias)
 {
     // Sample the shadow map (get depth of geometry)
-    float depthValue = sMap.Sample(shadowMapSampler, uv).r;
+    float depthValue = shadowMapTexture.Sample(shadowMapSampler, uv).r;
     // Calculate the depth from the light.
     float lightDepthValue = lightViewPosition.z / lightViewPosition.w;
     lightDepthValue -= bias;
 
+    bool result = true;
     // Compare the depth of the shadow map value and the depth of the light to determine whether to shadow or to light this pixel.
     if (lightDepthValue < depthValue)
     {
-        return false;
+        result = false;
     }
-    return true;
+    return result;
 }
 
 float2 getProjectiveCoords(float4 lightViewPosition)
@@ -62,10 +64,19 @@ float2 getProjectiveCoords(float4 lightViewPosition)
     return projTex;
 }
 
-float3 getDirectionalColor(const float3 normal)
+float3 getDirectionalColor(const float3 normal, const float4 lightViewPos)
 {
+    float2 pTexCoord = getProjectiveCoords(lightViewPos);
+    if (hasDepthData(pTexCoord))
+    {
+        if (isInShadow(pTexCoord, lightViewPos, 0.05f))
+        {
+            return ambientColor.xyz;
+        }
+    }
+    
     float intensity = dot(normal, normalize(-lightDirection.xyz));
-    return diffuseColor.xyz * intensity + ambientColor.xyz;
+    return diffuseColor.xyz * intensity;
 }
 
 float3 getReflectedColor(const float3 normal, const float3 position)
@@ -77,7 +88,7 @@ float3 getReflectedColor(const float3 normal, const float3 position)
 
 float4 main(InputType input) : SV_TARGET
 {
-    float3 directionalColor = getDirectionalColor(input.normal);
+    float3 directionalColor = getDirectionalColor(input.normal, input.lightViewPos);
     float3 reflectedColor = getReflectedColor(input.normal, input.worldPosition.xyz);
     
     float4 finalColor = float4(directionalColor * reflectedColor, 1);

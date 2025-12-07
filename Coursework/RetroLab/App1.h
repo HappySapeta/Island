@@ -64,10 +64,10 @@ private:
 	XMFLOAT2 waveAmplitudeCoeffs = {0.545f, 0.861f};
 	XMFLOAT2 waveSpeedCoeffs = {0.146f, 0.895f};
 	
-	float directionalLightPosition[3] =  {0, 50, 0};
-	float directionalLightDirection[3] = {0, -1, 0};
-	float directionalLightAmbient[3] =	 {0,  0, 0};
-	float directionalLightDiffuse[3] = 	 {1,  1, 1};
+	float directionalLightPosition[3] =  {0.0f, 50.0f,  50.0f};
+	float directionalLightDirection[3] = {0.2f, -0.1f,  -0.3f};
+	float directionalLightDiffuse[3] = 	 {1.0f,  1.0f,   1.0f};
+	float directionalLightAmbient[3] =	 {0.1f,  0.1f,   0.1f};
 	
 #pragma endregion
 	
