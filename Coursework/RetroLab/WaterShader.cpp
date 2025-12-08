@@ -143,10 +143,11 @@ void WaterShader::setShaderParameters
 	const vector<XMFLOAT2>& waveDirections,
 	const vector<float>& waveAmplitudes,
 	const vector<float>& waveLengths,
-	const vector<float>& waveSpeeds, 
-	Light* directionalLight, Camera* camera,
+	const vector<float>& waveSpeeds,
+	const XMFLOAT4 ambientColor, const XMFLOAT4 diffuseColor,
+	Light* directionalLight1, Light* directionalLight2, Camera* camera,
 	ID3D11ShaderResourceView* skyboxTexture,
-	ID3D11ShaderResourceView* shadowMap
+	ID3D11ShaderResourceView* shadowMap1, ID3D11ShaderResourceView* shadowMap2
 )
 {
 	D3D11_MAPPED_SUBRESOURCE mappedSubresource;
@@ -158,8 +159,10 @@ void WaterShader::setShaderParameters
 		bufferPtr->worldMatrix = XMMatrixTranspose(worldMatrix);
 		bufferPtr->viewMatrix = XMMatrixTranspose(viewMatrix);
 		bufferPtr->projectionMatrix = XMMatrixTranspose(projectionMatrix);
-		bufferPtr->lightViewMatrix = XMMatrixTranspose(directionalLight->getViewMatrix());
-		bufferPtr->lightProjectionMatrix = XMMatrixTranspose(directionalLight->getOrthoMatrix());
+		bufferPtr->lightViewMatrix1 = XMMatrixTranspose(directionalLight1->getViewMatrix());
+		bufferPtr->lightProjectionMatrix1 = XMMatrixTranspose(directionalLight1->getOrthoMatrix());
+		bufferPtr->lightViewMatrix2 = XMMatrixTranspose(directionalLight2->getViewMatrix());
+		bufferPtr->lightProjectionMatrix2 = XMMatrixTranspose(directionalLight2->getOrthoMatrix());
 	
 		deviceContext->Unmap(matrixBuffer, 0);
 		deviceContext->DSSetConstantBuffers(0, 1, &matrixBuffer);
@@ -209,12 +212,15 @@ void WaterShader::setShaderParameters
 		deviceContext->Map(directionalLightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
 		DirectionalLightBufferType* bufferPtr = static_cast<DirectionalLightBufferType*>(mappedSubresource.pData);
 		
-		if (directionalLight)
+		bufferPtr->ambientColor = ambientColor;
+		bufferPtr->diffuseColor = diffuseColor;
 		{
-			XMFLOAT3 lightDirection = directionalLight->getDirection();
-			bufferPtr->ambientColor = directionalLight->getAmbientColour();
-			bufferPtr->diffuseColor = directionalLight->getDiffuseColour();
-			bufferPtr->lightDirection = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+			XMFLOAT3 lightDirection = directionalLight1->getDirection();
+			bufferPtr->lightDirection[0] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
+		}
+		{
+			XMFLOAT3 lightDirection = directionalLight2->getDirection();
+			bufferPtr->lightDirection[1] = XMFLOAT4(lightDirection.x, lightDirection.y, lightDirection.z, 1.0f);
 		}
 		
 		deviceContext->Unmap(directionalLightBuffer, 0);
@@ -237,7 +243,8 @@ void WaterShader::setShaderParameters
 		deviceContext->PSSetShaderResources(0, 1, &skyboxTexture);
 		deviceContext->PSSetSamplers(0, 1, &skyboxSamplerState);
 		
-		deviceContext->PSSetShaderResources(1, 1, &shadowMap);
+		deviceContext->PSSetShaderResources(1, 1, &shadowMap1);
+		deviceContext->PSSetShaderResources(2, 1, &shadowMap2);
 		deviceContext->PSSetSamplers(1, 1, &shadowMapSamplerState);
 	}
 }

@@ -10,8 +10,10 @@ cbuffer MatrixBuffer : register(b0)
     matrix worldMatrix;
     matrix viewMatrix;
     matrix projectionMatrix;
-    matrix lightViewMatrix;
-    matrix lightProjectionMatrix;
+    matrix lightViewMatrix1;
+    matrix lightProjectionMatrix1;
+    matrix lightViewMatrix2;
+    matrix lightProjectionMatrix2;
 };
 
 cbuffer timeBuffer : register(b1)
@@ -43,9 +45,10 @@ struct InputType
 struct OutputType
 {
     float4 projectedPos : SV_Position;
-    float4 lightViewPos : POSITION0;
-    float4 viewPos : POSITION1;
-    float4 worldPos : POSITION2;
+    float4 lightViewPos1 : POSITION0;
+    float4 lightViewPos2 : POSITION1;
+    float4 viewPos : POSITION2;
+    float4 worldPos : POSITION3;
     float3 normal : NORMAL;
     float2 tex : TEXCOORD0;
 };
@@ -125,8 +128,12 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     
     // Calculate vertex position from light's perspective.    
     {
-        output.lightViewPos = mul(vertexWorldPosition, lightViewMatrix);
-        output.lightViewPos = mul(output.lightViewPos, lightProjectionMatrix);
+        output.lightViewPos1 = mul(vertexWorldPosition, lightViewMatrix1);
+        output.lightViewPos1 = mul(output.lightViewPos1, lightProjectionMatrix1);
+    }
+    {
+        output.lightViewPos2 = mul(vertexWorldPosition, lightViewMatrix2);
+        output.lightViewPos2 = mul(output.lightViewPos2, lightProjectionMatrix2);
     }
     
     output.viewPos = mul(vertexWorldPosition, viewMatrix);

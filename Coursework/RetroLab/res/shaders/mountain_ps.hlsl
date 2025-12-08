@@ -6,14 +6,15 @@ static const float SHADOW_BIAS = 0.0001f;
 Texture2D mountainTexture : register(t0);
 SamplerState textureSampler : register(s0);
 
-Texture2D shadowMapTexture : register(t1);
+Texture2D shadowMapTexture1 : register(t1);
+Texture2D shadowMapTexture2 : register(t2);
 SamplerState shadowMapSampler : register(s1);
 
 cbuffer DirectionalLightBuffer : register(b0)
 {
     float4 ambientColor;
     float4 diffuseColor;
-    float4 lightDirection;
+    float4 lightDirection[2];
 }
 
 bool hasDepthData(float2 uv)
@@ -26,10 +27,10 @@ bool hasDepthData(float2 uv)
     return result;
 }
 
-bool isInShadow(float2 uv, float4 lightViewPosition, float bias)
+bool isInShadow(const Texture2D shadowMap, float2 uv, float4 lightViewPosition, float bias)
 {
     // Sample the shadow map (get depth of geometry)
-    float depthValue = shadowMapTexture.Sample(shadowMapSampler, uv).r;
+    float depthValue = shadowMap.Sample(shadowMapSampler, uv).r;
     // Calculate the depth from the light.
     float lightDepthValue = lightViewPosition.z / lightViewPosition.w;
     lightDepthValue -= bias;
@@ -52,34 +53,35 @@ float2 getProjectiveCoords(float4 lightViewPosition)
     return projTex;
 }
 
-float3 getDirectionalColor(const float3 normal, const float4 lightViewPos)
+float3 getDirectionalColor(const float3 normal, const float4 lightViewPos, const Texture2D shadowMap, const float3 lightDirection)
 {
     float2 pTexCoord = getProjectiveCoords(lightViewPos);
     if (hasDepthData(pTexCoord))
     {
-        if (isInShadow(pTexCoord, lightViewPos, SHADOW_BIAS))
+        if (isInShadow(shadowMap, pTexCoord, lightViewPos, SHADOW_BIAS))
         {
             return ambientColor.xyz;
         }
     }
     
-    float intensity = dot(normal, normalize(-lightDirection.xyz));
+    float intensity = dot(normal, normalize(-lightDirection));
     return diffuseColor.xyz * intensity + ambientColor.xyz;
 }
-
 
 struct InputType
 {
     float4 projectedPos : SV_Position;
     float4 viewPos : POSITION0;
-    float4 lightViewPos : POSITION1;
+    float4 lightViewPos1 : POSITION1;
+    float4 lightViewPos2 : POSITION2;
     float3 normal : NORMAL;
     float2 tex : TEXCOORD0;
 };
 
 float4 main(InputType input) : SV_TARGET
 {
-    float3 directionalColor = getDirectionalColor(input.normal, input.lightViewPos);
+    float3 directionalColor = getDirectionalColor(input.normal, input.lightViewPos1, shadowMapTexture1, lightDirection[0]);
+    directionalColor += getDirectionalColor(input.normal, input.lightViewPos2, shadowMapTexture2, lightDirection[1]);
     float4 textureColor = mountainTexture.Sample(textureSampler, input.tex);
     float4 litColor = float4(directionalColor, 1) * textureColor;
     

@@ -24,8 +24,9 @@ public:
 		ID3D11DeviceContext* deviceContext,
 		const XMMATRIX& worldMatrix, const XMMATRIX& viewMatrix,
 		const XMMATRIX& projectionMatrix, const XMINT2& tessellationFactors,
-		ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture, 
-		Light* directionalLight, Camera* camera, ID3D11ShaderResourceView* shadowMap
+		ID3D11ShaderResourceView* mountainTexture, ID3D11ShaderResourceView* heightMapTexture,
+		const XMFLOAT4& ambientColor, const XMFLOAT4& diffuseColor, Light* light1, Light* light2, Camera* camera, ID3D11ShaderResourceView
+		* shadowMap1, ID3D11ShaderResourceView* shadowMap2
 	);
 	
 protected:
@@ -46,8 +47,10 @@ protected:
 		XMMATRIX worldMatrix;
 		XMMATRIX viewMatrix;
 		XMMATRIX projectionMatrix;
-		XMMATRIX lightViewMatrix;
-		XMMATRIX lightProjectionMatrix;
+		XMMATRIX lightViewMatrix1;
+		XMMATRIX lightProjectionMatrix1;
+		XMMATRIX lightViewMatrix2;
+		XMMATRIX lightProjectionMatrix2;
 	};
 	
 	struct TessellationFactorBufferType
@@ -66,7 +69,7 @@ protected:
 	{
 		XMFLOAT4 ambientColor;
 		XMFLOAT4 diffuseColor;
-		XMFLOAT4 lightDirection;
+		XMFLOAT4 lightDirection[2];
 	};
 	
 private:

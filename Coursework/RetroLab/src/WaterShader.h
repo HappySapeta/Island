@@ -25,19 +25,21 @@ public:
 	
 	void setShaderParameters
 	(
-		ID3D11DeviceContext* deviceContext, 
-		const XMMATRIX& worldMatrix, 
-		const XMMATRIX& viewMatrix, 
+		ID3D11DeviceContext* deviceContext,
+		const XMMATRIX& worldMatrix,
+		const XMMATRIX& viewMatrix,
 		const XMMATRIX& projectionMatrix,
-		const float simTime,
+		float simTime,
 		const XMINT2& tessellationFactors,
-		const std::vector<XMFLOAT2>& waveDirections, 
-		const std::vector<float>& waveAmplitudes,
-		const std::vector<float>& waveLengths, 
-		const std::vector<float>& waveSpeeds,
-		Light* directionalLight, Camera* camera,
-		ID3D11ShaderResourceView* skyboxTexture,
-		ID3D11ShaderResourceView* shadowMap
+		const vector<XMFLOAT2>& waveDirections,
+		const vector<float>& waveAmplitudes,
+		const vector<float>& waveLengths,
+		const vector<float>& waveSpeeds,
+		XMFLOAT4 ambientColor, XMFLOAT4 diffuseColor,
+		Light* directionalLight1,
+		Light* directionalLight2, Camera* camera, 
+		ID3D11ShaderResourceView* skyboxTexture, 
+		ID3D11ShaderResourceView* shadowMap1, ID3D11ShaderResourceView* shadowMap2
 	);
 
 protected:
@@ -58,8 +60,10 @@ protected:
 		XMMATRIX worldMatrix;
 		XMMATRIX viewMatrix;
 		XMMATRIX projectionMatrix;
-		XMMATRIX lightViewMatrix;
-		XMMATRIX lightProjectionMatrix;
+		XMMATRIX lightViewMatrix1;
+		XMMATRIX lightProjectionMatrix1;
+		XMMATRIX lightViewMatrix2;
+		XMMATRIX lightProjectionMatrix2;
 	};
 	
 	struct TimeBufferType
@@ -92,7 +96,7 @@ protected:
 	{
 		XMFLOAT4 ambientColor;
 		XMFLOAT4 diffuseColor;
-		XMFLOAT4 lightDirection;
+		XMFLOAT4 lightDirection[2];
 	};
 
 private:
