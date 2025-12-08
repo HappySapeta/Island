@@ -1,18 +1,19 @@
 // Water pixel shader
 
-static const float INTENSITY_MULTIPLIER = 2.0f;
+static const float SHADOW_BIAS = 0.0001f;
 
 TextureCube skyboxTexture : register(t0);
 SamplerState skyboxSampler : register(s0);
 
-Texture2D shadowMapTexture : register(t1);
+Texture2D shadowMapTexture1 : register(t1);
+Texture2D shadowMapTexture2 : register(t2);
 SamplerState shadowMapSampler : register(s1);
 
 cbuffer DirectionalLightBuffer : register(b0)
 {
     float4 ambientColor;
     float4 diffuseColor;
-    float4 lightDirection;
+    float4 lightDirection[2];
 }
 
 cbuffer CameraBuffer : register(b1)
@@ -23,11 +24,13 @@ cbuffer CameraBuffer : register(b1)
 
 struct InputType
 {
-    float4 position : SV_Position;
-    float4 worldPosition : POSITION1;
-    float2 tex : TEXCOORD0;
+    float4 projectedPos : SV_Position;
+    float4 lightViewPos1 : POSITION0;
+    float4 lightViewPos2 : POSITION1;
+    float4 viewPos : POSITION2;
+    float4 worldPos : POSITION3;
     float3 normal : NORMAL;
-    float4 lightViewPos : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 bool hasDepthData(float2 uv)
@@ -40,10 +43,10 @@ bool hasDepthData(float2 uv)
     return result;
 }
 
-bool isInShadow(float2 uv, float4 lightViewPosition, float bias)
+bool isInShadow(const Texture2D shadowMap, float2 uv, float4 lightViewPosition, float bias)
 {
     // Sample the shadow map (get depth of geometry)
-    float depthValue = shadowMapTexture.Sample(shadowMapSampler, uv).r;
+    float depthValue = shadowMap.Sample(shadowMapSampler, uv).r;
     // Calculate the depth from the light.
     float lightDepthValue = lightViewPosition.z / lightViewPosition.w;
     lightDepthValue -= bias;
@@ -66,19 +69,21 @@ float2 getProjectiveCoords(float4 lightViewPosition)
     return projTex;
 }
 
-float3 getDirectionalColor(const float3 normal, const float4 lightViewPos)
+float3 getDirectionalColor(const float3 normal, const float4 lightViewPos, const float3 lDirection, const Texture2D shadowMap)
 {
+    float intensity = dot(normal, normalize(-lDirection));
+    float3 color = diffuseColor.xyz * intensity + ambientColor.xyz;
+    
     float2 pTexCoord = getProjectiveCoords(lightViewPos);
     if (hasDepthData(pTexCoord))
     {
-        if (isInShadow(pTexCoord, lightViewPos, 0.05f))
+        if (isInShadow(shadowMap, pTexCoord, lightViewPos, SHADOW_BIAS))
         {
-            return ambientColor.xyz;
+            color = ambientColor.xyz;
         }
     }
     
-    float intensity = dot(normal, normalize(-lightDirection.xyz));
-    return diffuseColor.xyz * intensity * INTENSITY_MULTIPLIER;
+    return color;
 }
 
 float3 getReflectedColor(const float3 normal, const float3 position)
@@ -90,10 +95,12 @@ float3 getReflectedColor(const float3 normal, const float3 position)
 
 float4 main(InputType input) : SV_TARGET
 {
-    float3 directionalColor = getDirectionalColor(input.normal, input.lightViewPos);
-    float3 reflectedColor = getReflectedColor(input.normal, input.worldPosition.xyz);
+    float3 directionalColor = getDirectionalColor(input.normal, input.lightViewPos1, lightDirection[0].xyz, shadowMapTexture1);
+    directionalColor += getDirectionalColor(input.normal, input.lightViewPos2, lightDirection[1].xyz, shadowMapTexture2);
+    float3 reflectedColor = getReflectedColor(input.normal, input.worldPos.xyz);
     
-    float4 finalColor = float4(directionalColor * reflectedColor, 1);
+    float4 finalColor = float4(saturate(directionalColor) * reflectedColor, 1);
     
-    return saturate(finalColor);
+    finalColor.a = input.viewPos.z;
+    return finalColor;
 }

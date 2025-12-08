@@ -11,6 +11,7 @@
 #include "src/MountainShader.h"
 #include "src/QuadTessellationMesh.h"
 #include "src/SkyboxShader.h"
+#include "src/TextureShader.h"
 #include "src/WaterShader.h"
 
 
@@ -27,11 +28,13 @@ protected:
 	void updateLights();
 	void updateSimTime();
 	void initWaveCharacteristics(const bool repeat);
+	void RenderMainPass();
 	void RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
 	void RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
+	void RenderFinalPass();
 	bool render();
-	void RenderShadowMap();
+	void RenderShadowMap(ShadowMap* shadowMap, Light* light);
 	void randomizeWaveDirections();
 	void gui();
 	
@@ -43,10 +46,15 @@ protected:
 	std::unique_ptr<CubeMesh> skyboxCube;
 	std::unique_ptr<WaterShader> waterShader;
 	std::unique_ptr<SkyboxShader> skyboxShader;
-	std::unique_ptr<Light> directionalLight;
+	std::unique_ptr<Light> directionalLight1;
+	std::unique_ptr<Light> directionalLight2;
 	
-	std::unique_ptr<ShadowMap> shadowMap;
+	std::unique_ptr<ShadowMap> shadowMap1;
+	std::unique_ptr<ShadowMap> shadowMap2;
+	std::unique_ptr<RenderTexture> renderTexture;
 	std::unique_ptr<MountainDepthShader> depthShader;
+	std::unique_ptr<OrthoMesh> screenMesh;
+	std::unique_ptr<TextureShader> textureShader;
 
 private:
 	
@@ -64,10 +72,16 @@ private:
 	XMFLOAT2 waveAmplitudeCoeffs = {0.545f, 0.861f};
 	XMFLOAT2 waveSpeedCoeffs = {0.146f, 0.895f};
 	
-	float directionalLightPosition[3] =  {0.0f, 50.0f,  50.0f};
-	float directionalLightDirection[3] = {0.2f, -0.4f,  -1.0f};
-	float directionalLightDiffuse[3] = 	 {1.0f,  1.0f,   1.0f};
-	float directionalLightAmbient[3] =	 {0.1f,  0.1f,   0.1f};
+	float lightDirection1[3] = {0.2f, -0.4f, -1.0f};
+	float lightPosition1[3] =  {0.0f, 50.0f, 50.0f};
+	float lightDirection2[3] = {-0.6f, -0.4f, -1.0f};
+	float lightPosition2[3] =  {0.0f, 50.0f, 50.0f};
+	float directionalLightDiffuse[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+	float directionalLightAmbient[4] = {0.01f, 0.01f, 0.01f, 1.0f};
+	
+	float fogColor[3] = {1, 1, 1};
+	float fogParams[2] = {1.0f, 500.0f};
+	float fogIntensity = 1.0f;
 	
 #pragma endregion
 	

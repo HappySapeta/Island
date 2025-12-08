@@ -10,8 +10,10 @@ cbuffer MatrixBuffer : register(b0)
     matrix worldMatrix;
     matrix viewMatrix;
     matrix projectionMatrix;
-    matrix lightViewMatrix;
-    matrix lightProjectionMatrix;
+    matrix lightViewMatrix1;
+    matrix lightProjectionMatrix1;
+    matrix lightViewMatrix2;
+    matrix lightProjectionMatrix2;
 };
 
 cbuffer timeBuffer : register(b1)
@@ -42,11 +44,13 @@ struct InputType
 
 struct OutputType
 {
-    float4 position : SV_Position;
-    float4 worldPosition : POSITION1;
-    float2 tex : TEXCOORD0;
+    float4 projectedPos : SV_Position;
+    float4 lightViewPos1 : POSITION0;
+    float4 lightViewPos2 : POSITION1;
+    float4 viewPos : POSITION2;
+    float4 worldPos : POSITION3;
     float3 normal : NORMAL;
-    float4 lightViewPos : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 float getWaveContribution(const float3 pos, const int w)
@@ -98,9 +102,9 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     float4 vertexWorldPosition = getVertexWorldPosition(uvCoord, patch);
     // Vertex position.
     {
-        output.worldPosition = vertexWorldPosition;
-        output.position = mul(output.worldPosition, viewMatrix);
-        output.position = mul(output.position, projectionMatrix);
+        output.worldPos = vertexWorldPosition;
+        output.projectedPos = mul(output.worldPos, viewMatrix);
+        output.projectedPos = mul(output.projectedPos, projectionMatrix);
     }
         
     // Texture coordinates.
@@ -124,9 +128,15 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     
     // Calculate vertex position from light's perspective.    
     {
-        output.lightViewPos = mul(vertexWorldPosition, lightViewMatrix);
-        output.lightViewPos = mul(output.lightViewPos, lightProjectionMatrix);
+        output.lightViewPos1 = mul(vertexWorldPosition, lightViewMatrix1);
+        output.lightViewPos1 = mul(output.lightViewPos1, lightProjectionMatrix1);
     }
+    {
+        output.lightViewPos2 = mul(vertexWorldPosition, lightViewMatrix2);
+        output.lightViewPos2 = mul(output.lightViewPos2, lightProjectionMatrix2);
+    }
+    
+    output.viewPos = mul(vertexWorldPosition, viewMatrix);
     
     return output;
 }

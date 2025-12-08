@@ -10,8 +10,10 @@ cbuffer MatrixBuffer : register(b0)
     matrix worldMatrix;
     matrix viewMatrix;
     matrix projectionMatrix;
-    matrix lightViewMatrix;
-    matrix lightProjectionMatrix;
+    matrix lightViewMatrix1;
+    matrix lightProjectionMatrix1;
+    matrix lightViewMatrix2;
+    matrix lightProjectionMatrix2;
 };
 
 struct ConstantInputType
@@ -28,10 +30,12 @@ struct InputType
 
 struct OutputType
 {
-    float4 position : SV_Position;
-    float2 tex : TEXCOORD0;
+    float4 projectedPos : SV_Position;
+    float4 viewPos : POSITION0;
+    float4 lightViewPos1 : POSITION1;
+    float4 lightViewPos2 : POSITION2;
     float3 normal : NORMAL;
-    float4 lightViewPos : POSITION;
+    float2 tex : TEXCOORD0;
 };
 
 float SampleHeight(float2 texcoord)
@@ -81,8 +85,8 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
         
     // Projected position.
     float4 vertexWorldPosition = getWorldVertexPosition(uvCoord, patch); 
-    output.position = mul(vertexWorldPosition, viewMatrix);
-    output.position = mul(output.position, projectionMatrix);
+    output.projectedPos = mul(vertexWorldPosition, viewMatrix);
+    output.projectedPos = mul(output.projectedPos, projectionMatrix);
         
     // Normals
     const float step = 0.01f;
@@ -94,8 +98,12 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
     output.normal = normal;
         
     // Light view position
-    output.lightViewPos = mul(vertexWorldPosition, lightViewMatrix);
-    output.lightViewPos = mul(output.lightViewPos, lightProjectionMatrix);
+    output.lightViewPos1 = mul(vertexWorldPosition, lightViewMatrix1);
+    output.lightViewPos1 = mul(output.lightViewPos1, lightProjectionMatrix1);
+    output.lightViewPos2 = mul(vertexWorldPosition, lightViewMatrix2);
+    output.lightViewPos2 = mul(output.lightViewPos2, lightProjectionMatrix2);
+    
+    output.viewPos = mul(vertexWorldPosition, viewMatrix);
     
     return output;
 }
