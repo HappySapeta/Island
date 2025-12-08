@@ -1,6 +1,6 @@
 // Tessellation domain shader.
 
-static const float HEIGHT_SCALE = 20.0f;
+static const float HEIGHT_SCALE = 60.0f;
 
 Texture2D heightMapTexture0 : register(t0);
 SamplerState sampler0 : register(s0);
@@ -10,6 +10,10 @@ cbuffer MatrixBuffer : register(b0)
     matrix worldMatrix;
     matrix viewMatrix;
     matrix projectionMatrix;
+    matrix lightViewMatrix1;
+    matrix lightProjectionMatrix1;
+    matrix lightViewMatrix2;
+    matrix lightProjectionMatrix2;
 };
 
 struct ConstantInputType
@@ -26,9 +30,12 @@ struct InputType
 
 struct OutputType
 {
-    float4 position : SV_Position;
-    float2 tex : TEXCOORD0;
+    float4 projectedPos : SV_Position;
+    float4 viewPos : POSITION0;
+    float4 lightViewPos1 : POSITION1;
+    float4 lightViewPos2 : POSITION2;
     float3 normal : NORMAL;
+    float2 tex : TEXCOORD0;
 };
 
 float SampleHeight(float2 texcoord)
@@ -73,25 +80,30 @@ OutputType main(ConstantInputType input, float2 uvCoord : SV_DomainLocation, con
 {
     OutputType output;
     
-    // Set vertex positions and tex-coords from patch data.
-    {
-        // Texture coordinates
-        output.tex = getTexCoords(uvCoord, patch);
+    // Texture coordinates
+    output.tex = getTexCoords(uvCoord, patch);
         
-        // Projected position.
-        float4 vertexWorldPosition = getWorldVertexPosition(uvCoord, patch); 
-        output.position = mul(vertexWorldPosition, viewMatrix);
-        output.position = mul(output.position, projectionMatrix);
+    // Projected position.
+    float4 vertexWorldPosition = getWorldVertexPosition(uvCoord, patch); 
+    output.projectedPos = mul(vertexWorldPosition, viewMatrix);
+    output.projectedPos = mul(output.projectedPos, projectionMatrix);
         
-        // Normals
-        const float step = 0.1f;
-        float4 neighborX = getWorldVertexPosition(float2(uvCoord.x + step, uvCoord.y), patch);
-        float4 neighborY = getWorldVertexPosition(float2(uvCoord.x, uvCoord.y - step), patch);
-        float3 tangent = normalize((neighborX - vertexWorldPosition).xyz);
-        float3 bitangent = normalize((neighborY - vertexWorldPosition).xyz);
-        float3 normal = normalize(cross(bitangent, tangent));
-        output.normal = normal;
-    }
+    // Normals
+    const float step = 0.01f;
+    float4 neighborX = getWorldVertexPosition(float2(uvCoord.x + step, uvCoord.y), patch);
+    float4 neighborY = getWorldVertexPosition(float2(uvCoord.x, uvCoord.y - step), patch);
+    float3 tangent = normalize((neighborX - vertexWorldPosition).xyz);
+    float3 bitangent = normalize((neighborY - vertexWorldPosition).xyz);
+    float3 normal = normalize(cross(bitangent, tangent));
+    output.normal = normal;
+        
+    // Light view position
+    output.lightViewPos1 = mul(vertexWorldPosition, lightViewMatrix1);
+    output.lightViewPos1 = mul(output.lightViewPos1, lightProjectionMatrix1);
+    output.lightViewPos2 = mul(vertexWorldPosition, lightViewMatrix2);
+    output.lightViewPos2 = mul(output.lightViewPos2, lightProjectionMatrix2);
+    
+    output.viewPos = mul(vertexWorldPosition, viewMatrix);
     
     return output;
 }
