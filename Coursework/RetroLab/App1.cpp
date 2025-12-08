@@ -28,7 +28,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	mountainPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), MOUNTAIN_RESOLUTION);
 	waterPlane = std::make_unique<QuadTessellationMesh>(renderer->getDevice(), renderer->getDeviceContext(), WATER_RESOLUITON);
 	skyboxCube = std::make_unique<CubeMesh>(renderer->getDevice(), renderer->getDeviceContext());
-	screenMesh = std::make_unique<OrthoMesh>(renderer->getDevice(), renderer->getDeviceContext(), SCREEN_WIDTH, SCREEN_HEIGHT);
+	screenMesh = std::make_unique<OrthoMesh>(renderer->getDevice(), renderer->getDeviceContext(), screenWidth, screenHeight);
 	
 	shadowMap1 = std::make_unique<ShadowMap>(renderer->getDevice(), 2048, 2048);
 	shadowMap2 = std::make_unique<ShadowMap>(renderer->getDevice(), 2048, 2048);
@@ -88,7 +88,7 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	rasterizerStateDesc.DepthClipEnable = true;
 	rasterizerStateDesc.FrontCounterClockwise = true;
 
-	renderTexture = std::make_unique<RenderTexture>(renderer->getDevice(), SCREEN_WIDTH, SCREEN_HEIGHT, 0.1f, 1000.0f);
+	renderTexture = std::make_unique<RenderTexture>(renderer->getDevice(), screenWidth, screenHeight, 0.1f, 1000.0f);
 	renderer->getDevice()->CreateRasterizerState(&rasterizerStateDesc, &skyboxRasterizerState);
 	
 	camera->setPosition(50.0f, 20.0f, 10.0f);
