@@ -28,13 +28,13 @@ protected:
 	void updateLights();
 	void updateSimTime();
 	void initWaveCharacteristics(const bool repeat);
-	void renderMainPass();
-	void renderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
-	void renderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
-	void renderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
-	void renderFinalPass();
+	void RenderMainPass();
+	void RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
+	void RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const;
+	void RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix);
+	void RenderFinalPass();
 	bool render();
-	void renderShadowMap(ShadowMap* shadowMap, Light* light);
+	void RenderShadowMap(ShadowMap* shadowMap, Light* light);
 	void randomizeWaveDirections();
 	void gui();
 	
