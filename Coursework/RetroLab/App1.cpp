@@ -30,8 +30,8 @@ void App1::init(HINSTANCE hinstance, HWND hwnd, int screenWidth, int screenHeigh
 	skyboxCube = std::make_unique<CubeMesh>(renderer->getDevice(), renderer->getDeviceContext());
 	screenMesh = std::make_unique<OrthoMesh>(renderer->getDevice(), renderer->getDeviceContext(), screenWidth, screenHeight);
 	
-	shadowMap1 = std::make_unique<ShadowMap>(renderer->getDevice(), 2048, 2048);
-	shadowMap2 = std::make_unique<ShadowMap>(renderer->getDevice(), 2048, 2048);
+	shadowMap1 = std::make_unique<ShadowMap>(renderer->getDevice(), 4096, 4096);
+	shadowMap2 = std::make_unique<ShadowMap>(renderer->getDevice(), 4096, 4096);
 	
 	mountainShader = std::make_unique<MountainShader>
 	(
