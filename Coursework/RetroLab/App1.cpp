@@ -139,7 +139,7 @@ bool App1::frame()
 	return true;
 }
 
-void App1::RenderMainPass()
+void App1::renderMainPass()
 {
 	renderTexture->setRenderTarget(renderer->getDeviceContext());
 	renderTexture->clearRenderTarget(renderer->getDeviceContext(), 0, 0, 0, 1);
@@ -151,14 +151,14 @@ void App1::RenderMainPass()
 	XMMATRIX viewMatrix = camera->getViewMatrix();
 	XMMATRIX projectionMatrix = renderer->getProjectionMatrix();
 
-	RenderMountain(viewMatrix, projectionMatrix);
-	RenderWater(viewMatrix, projectionMatrix);
-	RenderSkybox(viewMatrix, projectionMatrix);
+	renderMountain(viewMatrix, projectionMatrix);
+	renderWater(viewMatrix, projectionMatrix);
+	renderSkybox(viewMatrix, projectionMatrix);
 	
 	renderer->setBackBufferRenderTarget();
 }
 
-void App1::RenderFinalPass()
+void App1::renderFinalPass()
 {
 	renderer->setZBuffer(false);
 	const XMMATRIX worldMatrix = renderer->getWorldMatrix();
@@ -180,14 +180,14 @@ void App1::RenderFinalPass()
 
 bool App1::render()
 {
-	RenderShadowMap(shadowMap1.get(), directionalLight1.get());
-	RenderShadowMap(shadowMap2.get(), directionalLight2.get());
+	renderShadowMap(shadowMap1.get(), directionalLight1.get());
+	renderShadowMap(shadowMap2.get(), directionalLight2.get());
 	
 	// Clear the scene. (default blue colour)
 	renderer->beginScene(0.39f, 0.58f, 0.92f, 1.0f);
 
-	RenderMainPass();
-	RenderFinalPass();
+	renderMainPass();
+	renderFinalPass();
 	
 	// Render GUI
 	gui();
@@ -198,7 +198,7 @@ bool App1::render()
 	return true;
 }
 
-void App1::RenderShadowMap(ShadowMap* shadowMap, Light* light)
+void App1::renderShadowMap(ShadowMap* shadowMap, Light* light)
 {
 	shadowMap->BindDsvAndSetNullRenderTarget(renderer->getDeviceContext());
 	
@@ -223,7 +223,7 @@ void App1::RenderShadowMap(ShadowMap* shadowMap, Light* light)
 	renderer->resetViewport();
 }
 
-void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
+void App1::renderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
 {
 	if (!shouldRenderMountain)
 	{
@@ -250,7 +250,7 @@ void App1::RenderMountain(const XMMATRIX& viewMatrix, const XMMATRIX& projection
 	mountainShader->render(renderer->getDeviceContext(), mountainPlane->getIndexCount());
 }
 
-void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
+void App1::renderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix) const
 {
 	if (!shouldRenderWater)
 	{
@@ -277,7 +277,7 @@ void App1::RenderWater(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMat
 	waterShader->render(renderer->getDeviceContext(), waterPlane->getIndexCount());
 }
 
-void App1::RenderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix)
+void App1::renderSkybox(const XMMATRIX& viewMatrix, const XMMATRIX& projectionMatrix)
 {
 	if (!shouldRenderSkybox)
 	{
