@@ -7,12 +7,12 @@
 #include <random>
 
 #include "DXF.h"
-#include "src/MountainDepthShader.h"
-#include "src/MountainShader.h"
-#include "src/QuadTessellationMesh.h"
-#include "src/SkyboxShader.h"
-#include "src/TextureShader.h"
-#include "src/WaterShader.h"
+#include "MountainDepthShader.h"
+#include "MountainShader.h"
+#include "QuadTessellationMesh.h"
+#include "SkyboxShader.h"
+#include "TextureShader.h"
+#include "WaterShader.h"
 
 
 class App1 : public BaseApplication

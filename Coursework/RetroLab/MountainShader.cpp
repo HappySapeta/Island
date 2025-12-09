@@ -2,7 +2,7 @@
 
 #include <Light.h>
 
-#include "../../DXFramework/camera.h"
+#include "../DXFramework/camera.h"
 
 MountainShader::MountainShader
 (
