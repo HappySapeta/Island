@@ -1,7 +1,7 @@
 // Main.cpp
 #include "../DXFramework/System.h"
 #include "App1.h"
-#include "src/AppConfiguration.h"
+#include "AppConfiguration.h"
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pScmdline, int iCmdshow)
 {

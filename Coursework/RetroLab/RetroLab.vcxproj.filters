@@ -1,25 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="App1.cpp" />
-    <ClCompile Include="Main.cpp" />
-    <ClCompile Include="src\QuadTessellationMesh.cpp" />
-    <ClCompile Include="src\MountainShader.cpp" />
-    <ClCompile Include="WaterShader.cpp" />
-    <ClCompile Include="src\SkyboxShader.cpp" />
-    <ClCompile Include="src\MountainDepthShader.cpp" />
-    <ClCompile Include="src\TextureShader.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="App1.h" />
-    <ClInclude Include="src\QuadTessellationMesh.h" />
-    <ClInclude Include="src\MountainShader.h" />
-    <ClInclude Include="src\WaterShader.h" />
-    <ClInclude Include="src\SkyboxShader.h" />
-    <ClInclude Include="src\MountainDepthShader.h" />
-    <ClInclude Include="src\TextureShader.h" />
-  </ItemGroup>
-  <ItemGroup>
     <Filter Include="Shaders">
       <UniqueIdentifier>{16235a53-becb-4853-aabd-7c18496dde27}</UniqueIdentifier>
     </Filter>
@@ -67,5 +48,25 @@
     <FxCompile Include="res\shaders\screen_vs.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="App1.cpp" />
+    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="MountainDepthShader.cpp" />
+    <ClCompile Include="MountainShader.cpp" />
+    <ClCompile Include="QuadTessellationMesh.cpp" />
+    <ClCompile Include="SkyboxShader.cpp" />
+    <ClCompile Include="TextureShader.cpp" />
+    <ClCompile Include="WaterShader.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="App1.h" />
+    <ClInclude Include="AppConfiguration.h" />
+    <ClInclude Include="MountainDepthShader.h" />
+    <ClInclude Include="MountainShader.h" />
+    <ClInclude Include="QuadTessellationMesh.h" />
+    <ClInclude Include="SkyboxShader.h" />
+    <ClInclude Include="TextureShader.h" />
+    <ClInclude Include="WaterShader.h" />
   </ItemGroup>
 </Project>

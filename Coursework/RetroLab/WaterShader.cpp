@@ -1,4 +1,4 @@
-#include "src/WaterShader.h"
+#include "WaterShader.h"
 
 #include <Light.h>
 
